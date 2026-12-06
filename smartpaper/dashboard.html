@@ -222,6 +222,7 @@
     #login-gate p { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
     #login-email { width: 100%; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 1rem; margin-bottom: 12px; font-family: inherit; }
     #login-btn { width: 100%; padding: 14px; background: var(--violet); color: #fff; border: 0; border-radius: 12px; font-size: 1rem; font-weight: 700; }
+    .jump { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .85rem; color: var(--muted); margin: -6px 0 14px; } .jump .linkbtn { margin: 0; padding: 0; }
     #login-msg { font-size: 0.85rem; color: var(--muted); margin-top: 14px; min-height: 18px; }
 
     @media (max-width: 900px) {
@@ -236,9 +237,12 @@
     @media print {
       .topbar-right, .scope, .tools, details.about, .x, .more, .linkbtn { display: none !important; }
       .topbar { position: static; } body { background: #fff; } .card, .tile, .need-card { break-inside: avoid; }
+      body.printing-pupil main, body.printing-pupil .topbar, body.printing-pupil .d-print { display: none !important; }
+      body.printing-pupil .overlay { position: static; background: none; display: block; }
+      body.printing-pupil .drawer { position: static; width: auto; max-width: none; height: auto; box-shadow: none; overflow: visible; transform: none; }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="vendor/supabase-js-2.100.0.js"></script>
 </head>
 <body>
 
@@ -275,6 +279,7 @@
     <div class="head-meta" id="page-meta"></div>
   </div>
   <div class="scope" id="scope-bar" role="tablist" aria-label="Whole school or a year group"></div>
+  <nav class="jump" aria-label="Jump to"><span>Jump to:</span> <button class="linkbtn" data-goto="status-card">Groups</button> <button class="linkbtn" data-goto="topics-title">Topics</button> <button class="linkbtn" data-goto="nc-card">Curriculum</button> <button class="linkbtn" data-goto="skills-card">Skills</button> <button class="linkbtn" data-goto="pupils-card">Pupils</button></nav>
 
   <div class="summary" id="summary"></div>
 
@@ -321,7 +326,7 @@
     <div class="radars">
       <div class="radar-box">
         <div class="radar-title" id="radar-class-title"></div>
-        <div class="radar-legend" style="--c:#6354D6"><span><i></i><span id="radar-class-label"></span></span><span style="--c:#B6B2A9"><i class="dash"></i>SmartPaper average, same year group</span></div>
+        <div class="radar-legend" style="--c:#6354D6"><span><i></i><span id="radar-class-label"></span></span><span style="--c:#B6B2A9"><i class="dash"></i>All SmartPaper pupils in the same year group, including this school</span></div>
         <canvas class="radar" id="radar-class"></canvas>
       </div>
       <div class="radar-box">
@@ -337,7 +342,7 @@
     <p class="sub">Where to push, and where it's going well. Click a year to look closer.</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Year</th><th>Pupils</th><th>Practised this week</th><th>Avg score</th><th>Papers this week</th><th>Weakest topic</th></tr></thead>
+        <thead><tr><th>Year</th><th>Pupils</th><th>Practised in last 7 days</th><th>Avg score</th><th>Papers since Monday</th><th>Weakest topic</th></tr></thead>
         <tbody id="year-tbody"></tbody>
       </table>
     </div>
@@ -367,13 +372,13 @@
   <details class="about">
     <summary>How these numbers are worked out</summary>
     <ul>
-      <li><b>Practice paper</b> = a paper a pupil has finished. The short warm-up quiz at sign-up is never counted.</li>
+      <li><b>Practice paper</b> = a paper a pupil has finished, or saved part-way (only the questions they answered are counted). The short warm-up quiz at sign-up is not counted as a practice paper. Its marks do count towards the score, as they do in the app.</li>
       <li><b>Score</b> (out of 100) is SmartPaper's overall accuracy figure, the same one parents see. It starts cautiously, so one paper can't push it very high or low, and settles to the pupil's true accuracy as they practise. Only shown once a pupil has finished a practice paper.</li>
-      <li><b>The six groups</b>, in this order of priority: <b>Needs support</b> = score under 55 after at least 3 papers. <b>Gone quiet</b> = has practised, but nothing for 7+ days. <b>Not started</b> = no practice paper yet. <b>Getting started</b> = fewer than 3 papers, too early to judge. <b>Doing brilliantly</b> = score 75+ and practising within the last 7 days. <b>On track</b> = everyone else.</li>
-      <li><b>Practised this week</b> = finished a practice paper in the last 7 days.</li>
-      <li><b>Topic accuracy</b> is each pupil's recent accuracy, only counted once they have answered at least 3 questions in that topic. Questions a pupil left blank are not counted (they still count as wrong in the paper score, as in a real exam). A class figure needs at least 2 pupils. The tick is the average of all SmartPaper children in the same year group.</li>
-      <li><b>National curriculum statements</b> use the statutory wording of the GOV.UK programmes of study (Reception uses the Early Years goals, Year 7 the key stage 3 programme). Every SmartPaper question is linked to the statement for the year its content is taught, so a class also sees revision of earlier years and stretch from later years. A pupil's figure for a statement is their most recent 10 answers on it, and counts once they have answered 3 or more. A class figure is the average of those pupils and needs at least 2 of them. Under 60% is a weak spot; 80% or more is secure. Questions left blank are not counted here either.</li>
-      <li><b>Trend</b> compares a pupil's latest 3 papers with the 3 before. It only shows a direction once they have 4+ papers, and ignores changes under 5 points.</li>
+      <li><b>The six groups</b>, in this order of priority: <b>Needs support</b> = score under 55 after at least 3 papers. <b>Gone quiet</b> = has practised, but nothing for 7+ days (their score is still shown). <b>Not started</b> = no practice paper yet. <b>Getting started</b> = fewer than 3 papers, too early to judge. <b>Doing brilliantly</b> = score 75+ and practising within the last 7 days. <b>On track</b> = everyone else.</li>
+      <li><b>Practised in the last 7 days</b> = finished a practice paper in the last 7 days. <b>Papers this week</b> counts papers since Monday.</li>
+      <li><b>Topic accuracy</b> is each pupil's recent accuracy, only counted once they have answered at least 3 questions in that topic. Questions a pupil left blank are not counted (they still count as wrong in the paper score, as in a real exam). A class figure needs at least 2 pupils. The tick is the average of all SmartPaper pupils in the same year group, including this school's own pupils, and is only shown where at least 5 pupils are in it.</li>
+      <li><b>National curriculum statements</b> use the wording of the GOV.UK programmes of study; a few long entries are shortened or combine neighbouring lines (Reception uses the Early Years goals, Year 7 the key stage 3 programme). English covers reading, spelling, grammar and punctuation; handwriting, composition and spoken language are not covered. Every SmartPaper question is linked to the statement for the year its content is taught, so a class also sees revision of earlier years and stretch from later years. A pupil's figure for a statement is their most recent 10 answers on it, and counts once they have answered 3 or more. A class figure is the average of those pupils and needs at least 3 of them. Under 60% is a weak spot; 80% or more is secure. Questions left blank are not counted here either.</li>
+      <li><b>Trend</b> compares a pupil's latest 3 papers (of any subject) with the 3 before, so it needs 6+ papers. Changes under 5 points count as steady.</li>
       <li>Only families who joined the school pilot, and agreed to share, appear here. Families who joined later may simply not have started yet.</li>
     </ul>
   </details>
@@ -392,7 +397,8 @@
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
 const SB_URL = 'https://nzeladoubwjtcgnddmim.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56ZWxhZG91YndqdGNnbmRkbWltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzNjU4MDEsImV4cCI6MjA4OTk0MTgwMX0.HZzClE2pt2h8maQIOOfst5T5QWSs8P74qjETauuID-c';
-const sb = window.supabase.createClient(SB_URL, SB_ANON, { auth: { detectSessionInUrl: true, persistSession: true } });
+// supabase-js is saved beside this page (vendor/), so a school network that blocks CDNs can't stop it loading.
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_ANON, { auth: { detectSessionInUrl: true, persistSession: true } }) : null;
 
 // Thresholds - the "How these numbers are worked out" panel describes exactly these.
 const STRUGGLE_BELOW = 55;   // score under this (with enough papers) = needs support
@@ -401,10 +407,11 @@ const ENOUGH_PAPERS = 3;     // papers before we judge anyone
 const QUIET_DAYS = 7;        // no practice for this many days = gone quiet
 const MIN_TOPIC_Q = 3;       // answered questions before a topic counts
 const MIN_CLASS_N = 2;       // pupils with data before a class topic figure is shown
+const NC_MIN_CLASS_N = 3;    // pupils with data before a class curriculum-statement figure is shown
 const LIST_PREVIEW = 5;      // people shown per "who needs you" card before "show all"
 // National curriculum (statement figures come from teacher_cohort / nc_progress_rows, migration 0083):
 // a pupil's figure = their most recent 10 answers on the statement; it counts once they have MIN_TOPIC_Q+
-// answers; a class figure needs MIN_CLASS_N such pupils (the same rules as the topic figures).
+// answers; a class figure needs NC_MIN_CLASS_N such pupils.
 const NC_WEAK_BELOW = 60;    // under this = weak spot (class) / to practise (pupil)
 const NC_SECURE_FROM = 80;   // at or above = secure
 const NC_OTHER_PREVIEW = 8;  // statements from other years shown before "show all"
@@ -417,12 +424,12 @@ const CANON = [
 ];
 const TOPIC_LABEL = Object.fromEntries(CANON);
 const THEMES = [
-  { key: 'number', label: 'Number' }, { key: 'arithmetic', label: 'Arithmetic' }, { key: 'fractions', label: 'Fractions' },
-  { key: 'measure', label: 'Measure & Shape' }, { key: 'data', label: 'Data' }, { key: 'literacy', label: 'Literacy' },
+  { key: 'number', label: 'Number & algebra' }, { key: 'arithmetic', label: 'Arithmetic' }, { key: 'fractions', label: 'Fractions, decimals & ratio' },
+  { key: 'measure', label: 'Measure & shape' }, { key: 'data', label: 'Data' }, { key: 'literacy', label: 'English' },
 ];
 const TOPIC_TO_THEME = {
   number: 'number', arithmetic: 'arithmetic', times_tables: 'arithmetic',
-  fractions: 'fractions', decimals: 'fractions', percentages: 'fractions', ratio: 'fractions', algebra: 'fractions',
+  fractions: 'fractions', decimals: 'fractions', percentages: 'fractions', ratio: 'fractions', algebra: 'number',
   measurement: 'measure', geometry: 'measure', data: 'data',
   grammar: 'literacy', punctuation: 'literacy', vocabulary: 'literacy', comprehension: 'literacy', writing: 'literacy',
 };
@@ -456,11 +463,12 @@ const topicLabel = t => TOPIC_LABEL[t] || t;
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
-const first = s => (s.name.trim().split(/\s+/)[0] || 'This pupil');
-const nm = s => (HIDE ? ((s.name.trim()[0] || '?').toUpperCase() + '.') : s.displayName);
-const initial = s => (s.name.trim()[0] || '?').toUpperCase();
+const first = s => (HIDE ? 'Pupil ' + s.anonNo : (s.name.trim().split(/\s+/)[0] || 'This pupil'));
+const nm = s => (HIDE ? 'Pupil ' + s.anonNo : s.displayName);
+const initial = s => (HIDE ? '•' : (s.name.trim()[0] || '?').toUpperCase());
 const scoreClass = v => (v >= FLYING_FROM ? 'high' : v >= STRUGGLE_BELOW ? 'mid' : 'low');
 const accColor = a => (a >= 80 ? '#0E8E7C' : a >= 65 ? '#6354D6' : a >= 50 ? '#B07A1F' : '#C2603F');
+const shorten = (t, n) => (t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t);
 function setT(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
 function setH(id, v) { const e = document.getElementById(id); if (e) e.innerHTML = v; }
 
@@ -482,8 +490,8 @@ function humanizeMs(ms) {
 const toMs = iso => (iso ? new Date(iso).getTime() : null);
 
 function trendOf(asc) {
-  if (asc.length < 4) return null;
-  const k = Math.min(3, Math.floor(asc.length / 2));
+  if (asc.length < 6) return null;
+  const k = 3;
   const d = mean(asc.slice(-k)) - mean(asc.slice(-2 * k, -k));
   return d >= 5 ? 'up' : d <= -5 ? 'down' : 'flat';
 }
@@ -531,6 +539,9 @@ function buildStudents(report) {
   const count = {};
   list.forEach(s => { const k = s.name + '|' + s.yearGroup; count[k] = (count[k] || 0) + 1; });
   list.forEach(s => { s.displayName = (count[s.name + '|' + s.yearGroup] > 1 && s.family) ? `${s.name} ${s.family}.` : s.name; });
+  // With "Hide names" on, pupils are "Pupil 1, 2..." numbered by their (random) id, so the number
+  // says nothing about the name and stays the same between visits.
+  list.slice().sort((a, b) => String(a.id).localeCompare(String(b.id))).forEach((s, i) => { s.anonNo = i + 1; });
   return list;
 }
 
@@ -597,7 +608,7 @@ const scopeLabel = () => (SCOPE === 'all' ? 'Whole school' : yearName(parseInt(S
 function renderScopeBar() {
   const years = [...new Set(STUDENTS.map(s => s.yearGroup))].sort((a, b) => b - a);
   const chip = (key, label, n) => `<button class="chip ${SCOPE === key ? 'active' : ''}" data-scope="${key}" role="tab" aria-selected="${SCOPE === key}">${esc(label)}<span class="n">${n}</span></button>`;
-  setH('scope-bar', years.map(y => chip(String(y), yearName(y), STUDENTS.filter(s => s.yearGroup === y).length)).join('') + chip('all', 'Whole school', STUDENTS.length));
+  setH('scope-bar', chip('all', 'Whole school', STUDENTS.length) + years.map(y => chip(String(y), yearName(y), STUDENTS.filter(s => s.yearGroup === y).length)).join(''));
 }
 
 function renderHeader() {
@@ -605,7 +616,8 @@ function renderHeader() {
   setT('scope-title', scopeLabel());
   const when = new Date(REPORT.generated_at || Date.now());
   let meta = plural(list.length, 'pupil');
-  if (SCOPE === 'all' && REPORT.families_tagged != null) meta += ' in ' + plural(REPORT.families_tagged, 'family', 'families');
+  const fams = REPORT.families_with_child != null ? REPORT.families_with_child : REPORT.families_tagged;
+  if (SCOPE === 'all' && fams != null) meta += ' in ' + plural(fams, 'family', 'families');
   meta += ' · Updated ' + when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   setT('page-meta', meta);
 }
@@ -615,16 +627,15 @@ function renderSummary() {
   const el = document.getElementById('summary');
   if (!list.length) { el.innerHTML = 'No pupils to show yet.'; return; }
   if (!st.practising) { el.innerHTML = `Nobody in ${esc(scopeLabel().toLowerCase())} has finished a practice paper yet. <b>${plural(list.length, 'pupil')}</b> signed up.`; return; }
-  let h = `<b>${st.active} of ${list.length}</b> pupils practised this week (${pct(st.active, list.length)}%)`;
-  if (st.thisWeek) h += `, finishing <b>${plural(st.thisWeek, 'paper')}</b>` + (st.lastWeek ? ` (${st.lastWeek} last week)` : '');
-  h += '. ';
+  let h = `<b>${st.active} of ${list.length}</b> pupils practised in the last 7 days (${pct(st.active, list.length)}%). `;
+  h += `This week (since Monday) ${st.thisWeek ? '<b>' + plural(st.thisWeek, 'paper') + '</b> finished' : 'no papers finished yet'}` + ` (${st.lastWeek} last week). `;
   const sup = st.support;
   h += sup ? `<b>${plural(sup, 'pupil')}</b> would benefit from a check-in. ` : 'Nobody is currently struggling. ';
   const ct = classTopics(list), weakest = Object.keys(ct).sort((a, b) => ct[a].acc - ct[b].acc)[0];
   if (weakest) h += `The group's weakest topic is <b>${esc(topicLabel(weakest))}</b> (${ct[weakest].acc}%).`;
   if (SCOPE !== 'all') {
     const w = weakestNc(list, parseInt(SCOPE, 10));
-    if (w) h += ` Weakest ${esc(yearName(parseInt(SCOPE, 10)))} curriculum statement: <b>${esc(w.st.text)}</b> (${w.acc}%).`;
+    if (w) h += ` Weakest ${esc(yearName(parseInt(SCOPE, 10)))} curriculum statement: <b>${esc(shorten(w.st.text, 90))}</b> (${w.acc}%, ${plural(w.n, 'pupil')}).`;
   }
   el.innerHTML = h;
 }
@@ -633,8 +644,8 @@ function renderTiles() {
   const st = statsFor(scoped());
   const tile = (label, value, sub, cls) => `<div class="tile ${cls || ''}"><div class="tile-label">${label}</div><div class="tile-value">${value}</div><div class="tile-sub">${sub}</div></div>`;
   setH('tiles',
-    tile('Practised this week', `${st.active}<small> / ${st.pupils}</small>`, `${pct(st.active, st.pupils)}% of pupils`) +
-    tile('Papers completed', st.papers.toLocaleString('en-GB'), `${st.thisWeek} this week · ${st.lastWeek} last week`) +
+    tile('Practised in the last 7 days', `${st.active}<small> / ${st.pupils}</small>`, `${pct(st.active, st.pupils)}% of pupils`) +
+    tile('Papers completed', st.papers.toLocaleString('en-GB'), `${st.thisWeek} this week (since Mon) · ${st.lastWeek} last week`) +
     tile('Average score', st.avg == null ? '-' : `${st.avg}<small> / 100</small>`, st.avg == null ? 'No practice yet' : `Across ${plural(st.scoredN, 'pupil')} who have practised`) +
     tile('Need support', st.support, st.judged ? `Out of ${st.judged} with ${ENOUGH_PAPERS}+ papers` : `Needs ${ENOUGH_PAPERS}+ papers to judge`, st.support ? 'alert' : ''));
 }
@@ -651,6 +662,8 @@ function renderStatus() {
 }
 
 // ─── RENDER: who needs you ───────────────────────────────────────────────────
+// How well a pupil was doing, in the same bands as the groups (only with enough papers to judge).
+const attainment = s => (s.papers >= ENOUGH_PAPERS && s.score != null ? (s.score >= FLYING_FROM ? 'strong' : s.score >= STRUGGLE_BELOW ? 'steady' : 'finding it tricky') : null);
 function reasonFor(s, kind) {
   const w = weakestTopic(s.topics);
   if (kind === 'support') {
@@ -658,7 +671,7 @@ function reasonFor(s, kind) {
     if (w) r += ` · weakest: ${topicLabel(w.tag)}`;
     return r;
   }
-  if (kind === 'quiet') { const d = daysSince(s.lastMs); return `Last practised ${d < 14 ? humanizeMs(s.lastMs).toLowerCase() : 'on ' + humanizeMs(s.lastMs)} · ${plural(s.papers, 'paper')} so far`; }
+  if (kind === 'quiet') { const d = daysSince(s.lastMs); return `Last practised ${d < 14 ? humanizeMs(s.lastMs).toLowerCase() : 'on ' + humanizeMs(s.lastMs)} · ${plural(s.papers, 'paper')}` + (attainment(s) ? ` · score ${s.score} (${attainment(s)})` : ''); }
   if (kind === 'new') return s.warmupDone ? 'Did the warm-up quiz, then stopped' : 'Signed up, nothing yet';
   return `Score ${s.score} · ${plural(s.papers, 'paper')}` + (s.streak >= 3 ? ` · ${s.streak}-day streak` : '');
 }
@@ -677,7 +690,7 @@ function renderNeed() {
     const shown = open ? all : all.slice(0, LIST_PREVIEW);
     const rows = shown.map(s => `
       <button class="person" onclick="openDrawer('${esc(s.id)}')">
-        <span class="pav">${esc(HIDE ? initial(s) : initial(s))}</span>
+        <span class="pav">${esc(initial(s))}</span>
         <span class="pmain"><span class="pname">${esc(nm(s))}${SCOPE === 'all' ? `<span class="yr">${esc(yearShort(s.yearGroup))}</span>` : ''}</span>
         <span class="preason" style="display:block">${esc(reasonFor(s, c.kind))}</span></span>
         <span class="pgo">›</span>
@@ -693,7 +706,7 @@ function topicRow(tag, ct, bench) {
   const a = ct[tag].acc, b = bench[tag];
   const sub = `${plural(ct[tag].n, 'pupil')}${typeof b === 'number' ? ` · ${a >= Math.round(b) ? a - Math.round(b) + ' above' : Math.round(b) - a + ' below'} avg` : ''}`;
   return `<div class="topic"><div class="tn">${esc(topicLabel(tag))}<small>${esc(sub)}</small></div>
-    <div class="track"><div class="fill" style="width:${a}%;background:${accColor(a)}"></div>${typeof b === 'number' ? `<div class="tick" style="left:calc(${Math.round(b)}% - 1px)" title="SmartPaper average for this year: ${Math.round(b)}%"></div>` : ''}</div>
+    <div class="track"><div class="fill" style="width:${a}%;background:${accColor(a)}"></div>${typeof b === 'number' ? `<div class="tick" style="left:calc(${Math.round(b)}% - 1px)" title="All SmartPaper pupils in this year group (including this school): ${Math.round(b)}%"></div>` : ''}</div>
     <div class="tv" style="color:${accColor(a)}">${a}%</div></div>`;
 }
 function renderTopics() {
@@ -714,7 +727,7 @@ function renderTopics() {
   }
   const toggle = tags.length > 7 ? `<button class="linkbtn" data-toggle-topics>${SHOW_ALL_TOPICS ? 'Show fewer topics' : 'Show all ' + tags.length + ' topics'}</button>` : '';
   const goNc = Object.keys(NC).length ? `<button class="linkbtn" data-goto="nc-card" style="display:block">See the curriculum statements behind these topics ↓</button>` : '';
-  setH('topics', body + `<div class="key"><span><i></i>Tick = average for the same year group on SmartPaper</span></div>` + toggle + goNc);
+  setH('topics', body + `<div class="key"><span><i></i>Tick = average of all SmartPaper pupils in the same year group, including this school</span></div>` + toggle + goNc);
 }
 
 // ─── RENDER: weekly bars ─────────────────────────────────────────────────────
@@ -810,7 +823,7 @@ function verdictFor(s) {
   const wt = w ? esc(topicLabel(w.tag)) : null;
   switch (s.status) {
     case 'support': return `<b>${f} is finding it tricky.</b> Score ${s.score} after ${plural(s.papers, 'paper')}.` + (wt ? ` Weakest area: <b>${wt}</b> (${w.acc}%). Their next papers automatically include extra ${wt} practice, and a few minutes of help from you would go a long way.` : ' A quick chat would help.') + (d >= QUIET_DAYS ? ` They have also not practised for ${d} days.` : '');
-    case 'quiet': return `<b>${f} has gone quiet.</b> ${plural(s.papers, 'paper')} so far, but nothing for ${d} days. A friendly nudge, to them or their parents, is the quickest way to get them going again.`;
+    case 'quiet': return (attainment(s) === 'strong' ? `<b>${f} was doing really well</b> (score ${s.score} across ${plural(s.papers, 'paper')}), but has not practised for ${d} days.` : attainment(s) ? `<b>${f} was practising steadily</b> (score ${s.score} across ${plural(s.papers, 'paper')}), but has not practised for ${d} days.` : `<b>${f} has gone quiet.</b> ${plural(s.papers, 'paper')} so far, but nothing for ${d} days.`) + ' A friendly nudge, to them or their parents, is the quickest way to get them going again.';
     case 'new': return s.warmupDone ? `<b>${f} did the short warm-up quiz but hasn't started a practice paper.</b> A nudge to parents could be all it takes.` : `<b>${f} hasn't started yet.</b> Their family signed up, but no practice paper has been completed.`;
     case 'early': return `<b>${f} has only done ${plural(s.papers, 'paper')} so far</b>, so it is too early to judge. A reliable picture appears after ${ENOUGH_PAPERS}.`;
     case 'flying': return `<b>${f} is doing brilliantly.</b> Score ${s.score} across ${plural(s.papers, 'paper')}` + (s.streak >= 3 ? `, on a ${s.streak}-day streak` : '') + '. Worth a word of praise.' + (wt ? ` Their one area to keep an eye on is ${wt} (${w.acc}%).` : '');
@@ -840,6 +853,7 @@ function openDrawer(id) {
     <div class="track"><div class="fill" style="width:${a}%;background:${accColor(a)}"></div>${typeof b === 'number' ? `<div class="tick" style="left:calc(${Math.round(b)}% - 1px)"></div>` : ''}</div>
     <div class="tv" style="color:${accColor(a)}">${a}%</div></div>`; };
   const html = `
+    <button class="btn d-print" onclick="printPupil()" style="float:right;margin:0 36px 0 0">Print</button>
     <div class="d-head st-${s.status}">
       <div class="d-av">${esc(initial(s))}</div>
       <div><div class="d-name">${esc(nm(s))}</div>
@@ -852,11 +866,11 @@ function openDrawer(id) {
       <div class="d-tile"><b>${s.lastMs == null ? '-' : esc(humanizeMs(s.lastMs))}</b><span>Last practised</span></div>
     </div>
     ${s.trend ? `<div style="margin-top:12px;font-size:.88rem">Recent trend: ${trendHTML(s.trend)}</div>` : ''}
-    ${themeCount(themeScores(accOf(s.topics))) >= 3 ? `<div class="d-h">Skills vs ${esc(yearName(s.yearGroup))} average</div>
-    <div class="radar-legend" style="--c:#18B69E"><span><i></i>${esc(nm(s))}</span><span style="--c:#6354D6"><i class="dash"></i>${esc(yearName(s.yearGroup))} average</span></div>
+    ${themeCount(themeScores(accOf(s.topics))) >= 3 ? `<div class="d-h">Skills against ${esc(yearName(s.yearGroup))} at this school</div>
+    <div class="radar-legend" style="--c:#18B69E"><span><i></i>${esc(nm(s))}</span><span style="--c:#6354D6"><i class="dash"></i>${esc(yearName(s.yearGroup))} at this school</span></div>
     <canvas class="radar" id="d-radar"></canvas>` : ''}
     <div class="d-h">Topics, weakest first</div>
-    ${topics.length ? topics.slice(0, 8).map(tRow).join('') + `<div class="key"><span><i></i>Tick = average for ${esc(yearName(s.yearGroup))} on SmartPaper</span></div>` : `<div class="none" style="border:0;padding-left:0">No topic data yet. A topic appears once ${esc(first(s))} has answered ${MIN_TOPIC_Q}+ questions in it.</div>`}
+    ${topics.length ? topics.slice(0, 8).map(tRow).join('') + `<div class="key"><span><i></i>Tick = average of all SmartPaper ${esc(yearName(s.yearGroup))} pupils, including this school</span></div>` : `<div class="none" style="border:0;padding-left:0">No topic data yet. A topic appears once ${esc(first(s))} has answered ${MIN_TOPIC_Q}+ questions in it.</div>`}
     ${pupilNcHTML(s)}
     <div class="d-h">Practice each week</div>
     <div class="wk" style="height:96px">${weeklyHTML(s.weekly, REPORT.week_starts || [])}</div>
@@ -869,6 +883,13 @@ function openDrawer(id) {
   renderPupilRadar();
   document.getElementById('overlay').classList.add('open');
   document.getElementById('drawer').scrollTop = 0;
+}
+function printPupil() {
+  document.body.classList.add('printing-pupil');
+  const done = () => { document.body.classList.remove('printing-pupil'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1000);
 }
 function closeDrawer(e) {
   if (e && e.target && e.target.id !== 'overlay') return;
@@ -943,7 +964,7 @@ function drawRadar(canvas, datasets) {
 
 function renderClassRadar() {
   const list = scoped(), ct = classTopics(list);
-  setT('radar-class-title', scopeLabel() + ' skills');
+  setT('radar-class-title', scopeLabel() + (SCOPE === 'all' ? ' against all SmartPaper pupils in the same years' : ' against all SmartPaper ' + scopeLabel() + ' pupils'));
   setT('radar-class-label', scopeLabel());
   const cls = themeScores(accOf(ct)), bench = themeScores(benchmarkFor(list));
   const c = document.getElementById('radar-class');
@@ -966,7 +987,7 @@ function renderPupilRadar() {
   sel.value = s ? s.id : '';
   if (!s) { setT('radar-pupil-label', 'Pupil'); setT('radar-pupil-vs', 'Year average'); drawPlaceholder(c, 'No pupil has enough answers yet\nto draw a skills chart'); return; }
   setT('radar-pupil-label', nm(s));
-  setT('radar-pupil-vs', yearName(s.yearGroup) + ' average');
+  setT('radar-pupil-vs', yearName(s.yearGroup) + ' at this school');
   const mine = themeScores(accOf(s.topics));
   if (themeCount(mine) < 3) { drawPlaceholder(c, 'Not enough answers yet\nto draw ' + nm(s) + '’s skills'); return; }
   drawRadar(c, [{ scores: yearAverage(s.yearGroup), color: '#6354D6', filled: false }, { scores: mine, color: '#18B69E', filled: true }]);
@@ -999,6 +1020,15 @@ function buildNc(report) {
   });
   return out;
 }
+// Areas in the order the programmes of study list them.
+const DOMAIN_ORDER = [
+  /place value|^KS3 - Number|ELG - Number$/i, /numerical patterns|addition and subtraction|addition, subtraction/i, /multiplication and division/i,
+  /fractions/i, /ratio/i, /algebra/i, /measurement|measures|educational programme/i, /properties of shapes/i, /position and direction/i,
+  /statistics/i, /probability/i,
+  /word reading/i, /comprehension|KS3 - Reading/i, /spelling/i, /literacy: writing|vocabulary, grammar|grammar and vocabulary/i,
+  /: word$/i, /: sentence$/i, /: text$/i, /: punctuation$/i, /: terminology$/i,
+];
+const domainRank = d => { const i = DOMAIN_ORDER.findIndex(re => re.test(d)); return i < 0 ? 99 : i; };
 const ncCodeSort = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 // A pupil's figure counts once they have answered MIN_TOPIC_Q+ questions on the statement.
 const ncCounts = s => (code => s.nc[code] && s.nc[code].n >= MIN_TOPIC_Q);
@@ -1006,7 +1036,7 @@ const ncCounts = s => (code => s.nc[code] && s.nc[code].n >= MIN_TOPIC_Q);
 function classNc(list, code) {
   const practised = list.filter(s => s.nc[code]);
   const vals = practised.filter(s => s.nc[code].n >= MIN_TOPIC_Q).map(s => s.nc[code].acc);
-  return { practised: practised.length, counted: vals.length, acc: vals.length >= MIN_CLASS_N ? Math.round(mean(vals)) : null };
+  return { practised: practised.length, counted: vals.length, acc: vals.length >= NC_MIN_CLASS_N ? Math.round(mean(vals)) : null };
 }
 // One row's state, in priority order. Used by the table, the filters and the summary line.
 function ncState(st, c) {
@@ -1024,7 +1054,7 @@ function weakestNc(list, onlyYear, subject) {
     if (onlyYear != null && !ncIsYearOf(st, onlyYear)) return;
     if (subject && st.subject !== subject) return;
     const c = classNc(list, st.code);
-    if (c.acc != null && c.acc < NC_WEAK_BELOW && (!best || c.acc < best.acc)) best = { st, acc: c.acc };
+    if (c.acc != null && c.acc < NC_WEAK_BELOW && (!best || c.acc < best.acc)) best = { st, acc: c.acc, n: c.counted };
   });
   return best;
 }
@@ -1037,6 +1067,11 @@ function pupilNc(s) {
     counted: rows.length, answered: Object.keys(s.nc).length,
   };
 }
+// Notes shown under a statement where SmartPaper's use of it needs saying.
+const NC_NOTES = {
+  '34RC-13': 'SmartPaper also counts fact-finding questions on stories here.',
+  '56RC-13': 'SmartPaper also counts fact-finding questions on stories here.',
+};
 const ncRight = r => `${r.k} of ${r.n} right`;
 
 function ncRowHTML(st, c, list, showYear) {
@@ -1049,7 +1084,7 @@ function ncRowHTML(st, c, list, showYear) {
   else right = `<span class="badge ${state === 'weak' ? 'low' : state === 'secure' ? 'high' : 'mid'}">${c.acc}%</span>${state === 'weak' ? '<span class="ncweak">Weak spot</span>' : ''}`;
   const clickable = c.practised > 0;
   const row = `<div class="ncrow ${clickable ? '' : 'static'}" ${clickable ? `role="button" tabindex="0" aria-expanded="${open}" data-nc="${esc(st.code)}"` : ''}>
-      <div class="t">${showYear ? `<span class="nc-yr">${esc(ncYearShort(st))}</span>` : ''}${esc(st.text)}<span class="code">${esc(st.code)}</span></div>
+      <div class="t">${showYear ? `<span class="nc-yr">${esc(ncYearShort(st))}</span>` : ''}${esc(st.text)}<span class="code">${esc(st.code)}</span>${NC_NOTES[st.code] ? `<span class="mut" style="display:block;font-size:.78rem;margin-top:2px">${esc(NC_NOTES[st.code])}</span>` : ''}</div>
       <div class="pp" title="Pupils who have answered this. The class figure only counts pupils with ${MIN_TOPIC_Q}+ answers.">${c.practised ? plural(c.practised, 'pupil') + (c.acc != null && c.counted < c.practised ? `<br><span class="mut">${c.counted} counted</span>` : '') : ''}</div>
       <div class="st">${right}</div>
     </div>`;
@@ -1091,7 +1126,7 @@ function renderNc() {
         if (c.acc != null && c.acc < NC_WEAK_BELOW) weak++;
       });
       const w = weakestNc(pupils, y, NC_SUBJECT);
-      const wHtml = w ? `${esc(w.st.text)} <span class="mut">${w.acc}%</span>` : '<span class="mut">None</span>';
+      const wHtml = w ? `${esc(shorten(w.st.text, 90))} <span class="mut">${w.acc}%, ${plural(w.n, 'pupil')}</span>` : '<span class="mut">None</span>';
       return `<tr><td><button class="year-link" data-scope="${y}">${esc(yearName(y))}</button></td><td>${sts.length}</td><td>${inApp}</td><td>${practised}</td><td>${weak ? `<span class="badge low">${weak}</span>` : '<span class="mut">0</span>'}</td><td style="min-width:260px;font-size:.85rem">${wHtml}</td></tr>`;
     }).join('');
     setH('nc-body', `<div class="tablewrap"><table><thead><tr><th>Year</th><th>Statements</th><th>In SmartPaper</th><th>Practised</th><th>Weak spots</th><th>Weakest statement</th></tr></thead><tbody>${rows}</tbody></table></div>`);
@@ -1102,7 +1137,7 @@ function renderNc() {
   // Curriculum order within each domain, domains in the order they first appear (no repeated headings).
   const byCode = Object.values(NC).filter(st => st.subject === NC_SUBJECT && ncIsYearOf(st, y)).sort((a, b) => ncCodeSort(a.code, b.code));
   const domIdx = {}; byCode.forEach((st, i) => { if (!(st.domain in domIdx)) domIdx[st.domain] = i; });
-  const yearSts = byCode.slice().sort((a, b) => domIdx[a.domain] - domIdx[b.domain] || ncCodeSort(a.code, b.code));
+  const yearSts = byCode.slice().sort((a, b) => domainRank(a.domain) - domainRank(b.domain) || domIdx[a.domain] - domIdx[b.domain] || ncCodeSort(a.code, b.code));
   const withC = yearSts.map(st => ({ st, c: classNc(list, st.code) }));
   withC.forEach(x => (x.state = ncState(x.st, x.c)));
   const nWeak = withC.filter(x => x.state === 'weak').length;
@@ -1113,10 +1148,12 @@ function renderNc() {
   setH('nc-filters', fchip('all', 'All', withC.length) + fchip('weak', 'Weak spots', nWeak) + fchip('unpractised', 'Not practised yet', nUnp));
   setT('nc-title', `${yearName(y)} curriculum`);
   const source = y === 0 ? 'Early Years Foundation Stage goals' : y === 7 ? 'key stage 3 programme of study' : 'national curriculum programme of study';
-  setT('nc-sub', `Every ${yearName(y)} ${NC_SUBJECT === 'maths' ? 'maths' : 'English'} statement from the ${source}, in the government's own wording. Click a statement to see who has answered it.`);
+  setT('nc-sub', NC_SUBJECT === 'maths'
+    ? `The ${yearName(y)} maths statements from the ${source}. Click a statement to see who has answered it.`
+    : `The ${yearName(y)} reading, spelling, grammar and punctuation statements${y === 0 ? ' (Early Years goals)' : ''} that SmartPaper can test. Handwriting, composition and spoken language are not covered. Click a statement to see who has answered it.`);
 
   const shown = withC.filter(x => NC_FILTER === 'all' || (NC_FILTER === 'weak' ? x.state === 'weak' : (x.state === 'unpractised' || x.state === 'absent')));
-  let body = `<div class="nc-head"><b>${nPract} of ${yearSts.length}</b> statements practised by at least one pupil` + (nWeak ? `, <b>${plural(nWeak, 'weak spot')}</b>.` : '.') + `</div><div class="mut" style="font-size:.8rem;margin-bottom:4px">A class figure is the average of the pupils who have answered ${MIN_TOPIC_Q} or more questions on that statement ("counted"), using each pupil's most recent 10 answers.</div>`;
+  let body = `<div class="nc-head"><b>${nPract} of ${yearSts.length}</b> statements practised by at least one pupil` + (nWeak ? `, <b>${plural(nWeak, 'weak spot')}</b>.` : '.') + `</div><div class="mut" style="font-size:.8rem;margin-bottom:4px">A class figure is the average of the pupils who have answered ${MIN_TOPIC_Q} or more questions on that statement ("counted"), using each pupil's most recent 10 answers. It needs at least ${NC_MIN_CLASS_N} such pupils.</div>`;
   if (!shown.length) body += `<div class="none" style="border:0">${NC_FILTER === 'weak' ? 'No weak spots at the moment.' : 'Nothing to show here.'}</div>`;
   let dom = null;
   shown.forEach(x => {
@@ -1210,9 +1247,9 @@ function applyReport(report) {
   NC = buildNc(report);           // before the pupils: buildStudents keeps only known statements
   STUDENTS = buildStudents(report);
   BENCH_BY_YEAR = buildBenchmark(report);
-  // Open on Year 6 (or the oldest year with pupils); a year with no pupils falls back to the same default.
+  // Open on the whole school; a year that no longer has pupils falls back to it too.
   const yrs = [...new Set(STUDENTS.map(s => s.yearGroup))];
-  if (SCOPE == null || (SCOPE !== 'all' && !yrs.includes(parseInt(SCOPE, 10)))) SCOPE = yrs.includes(6) ? '6' : yrs.length ? String(Math.max(...yrs)) : 'all';
+  if (SCOPE == null || (SCOPE !== 'all' && !yrs.includes(parseInt(SCOPE, 10)))) SCOPE = 'all';
   setT('school-name', report.school_label || 'School');
   document.title = 'SmartPaper - Teacher Dashboard | ' + (report.school_label || 'School');
   const tn = report.teacher_name || (report.teacher_email || '').split('@')[0] || 'Teacher';
@@ -1252,8 +1289,13 @@ document.getElementById('login-btn').addEventListener('click', async () => {
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href.split('#')[0], shouldCreateUser: false } });
   msg.textContent = error ? ('Error: ' + error.message) : 'Check your email for a sign-in link, then reopen this page.';
 });
-sb.auth.onAuthStateChange((_e, session) => { if (session && !REPORT) boot(); });
-boot();
+if (!sb) {
+  document.getElementById('login-gate').style.display = 'flex';
+  document.getElementById('login-msg').textContent = 'Could not load. Check the connection and refresh the page.';
+} else {
+  sb.auth.onAuthStateChange((_e, session) => { if (session && !REPORT) boot(); });
+  boot().catch(showError);
+}
 </script>
 </body>
 </html>
