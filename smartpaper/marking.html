@@ -80,31 +80,49 @@
     if (!opts || !Array.isArray(opts) || id == null) return id;
     return String(id).split(',').map(function(x){ var o = opts.filter(function(o){ return o.id === x; })[0]; return o ? o.text + ' (' + x + ')' : x; }).join(', ');
   }
+  // Each kind says, in plain words: what happened, what to check, and what each button means.
   var KIND = {
-    key_suspect: { label:'Explanation checker', cls:'violet', why:'When the app wrote this child an explanation, the checker thought the child\'s answer was right, or that our answer was wrong.' },
-    wrong_cluster: { label:'Same wrong answer', cls:'amber', why:'Several different children typed this same wrong answer. Usually a common mistake, but check our answer and the accepted answers are right.' },
-    low_success: { label:'Much harder than similar questions', cls:'red', why:'Far fewer children get this right than other questions on the same curriculum statement. Check for a wrong answer, two right answers, or a question that can\'t be read properly.' }
+    key_suspect: { label:'Marked wrong, but may be right', cls:'violet',
+      what:'The app marked this child\'s answer wrong. When it then wrote the child an explanation, a second AI that re-does the question disagreed: it thinks the child\'s answer is right too, or that our answer is wrong.',
+      todo:'Read the child\'s answer. If the child was wrong, press "Close: nothing to fix". If the child was right, ask Claude to fix it (Claude changes the marking rule or our answer and gives the child the mark), then press "Close: it has been fixed".',
+      no:'Close: nothing to fix', yes:'Close: it has been fixed' },
+    wrong_cluster: { label:'Same wrong answer from several children', cls:'amber',
+      what:'Several different children typed exactly this wrong answer.',
+      todo:'Usually it is a common mistake. Check that our answer is right and that the question can only mean one thing. If it is just a common mistake, press "Close: nothing to fix". If the question or our answer is wrong, ask Claude to fix it (and give the mark to children who were right), then press "Close: it has been fixed".',
+      no:'Close: nothing to fix', yes:'Close: it has been fixed' },
+    low_success: { label:'Much harder than similar questions', cls:'red',
+      what:'Far fewer children get this right than other questions on the same curriculum statement.',
+      todo:'Check for a wrong answer, two right answers, or a question that can\'t be read properly. If the question is fine and just hard, press "Close: nothing to fix". If something is wrong, ask Claude to fix it (and give the mark to children who were right), then press "Close: it has been fixed".',
+      no:'Close: nothing to fix', yes:'Close: it has been fixed' }
   };
+  // The checker's own short reasons, said in full.
+  var REASON_TEXT = {
+    "checker thinks the child's answer is also right": "It thinks the child's answer is right as well.",
+    "checker thinks the marked answer is wrong": "It thinks our answer is wrong.",
+    "tells the child their wrong-marked answer is right": "The explanation it wrote told the child they were right.",
+    "checker thinks our answer is wrong": "It thinks our answer is wrong."
+  };
+  function reasonText(r){ return REASON_TEXT[r] || (r.charAt(0).toUpperCase() + r.slice(1) + (/[.!?]$/.test(r) ? '' : '.')); }
   function signalCard(sg, i){
-    var d = sg.detail || {}, k = KIND[sg.kind] || { label: sg.kind, cls:'violet', why:'' };
+    var d = sg.detail || {}, k = KIND[sg.kind] || { label: sg.kind, cls:'violet', what:'', todo:'', no:'Nothing wrong', yes:'Fixed' };
     var h = '<div class="card sig"><div class="meta"><span class="tag ' + k.cls + '">' + esc(k.label) + '</span>'
       + (d.nc_code ? esc(d.nc_code) + ' · ' : '') + (d.live === false ? 'no longer in the question bank · ' : '')
       + 'first seen ' + esc(day(sg.first_seen)) + '</div>'
       + '<div class="q">' + esc(d.body) + '</div><div class="ans">'
       + '<b>Our answer</b><span>' + esc(d.options ? optText(d.options, d.key) : String(d.key || '').split('||').join('  or  ')) + '</span>';
     if (sg.kind === 'key_suspect') {
-      h += '<b>Child\'s answer</b><span>' + esc(d.options ? optText(d.options, d.given) : d.given) + '</span>'
-        + '<b>Checker said</b><span style="font-weight:500">' + esc((d.reasons || []).join(' · ')) + '</span>';
+      h += '<b>Child\'s answer</b><span>' + esc(d.options ? optText(d.options, d.given) : d.given) + ' <span class="sub">(marked wrong)</span></span>'
+        + '<b>Second AI</b><span style="font-weight:500">' + esc((d.reasons || []).map(reasonText).join(' ')) + '</span>';
     } else if (sg.kind === 'wrong_cluster') {
       h += '<b>Wrong answer</b><span>' + esc(d.given) + '</span><b>Children</b><span>' + esc(d.children) + '</span>';
     } else {
       h += '<b>Right</b><span>' + esc(d.pct_right) + '% of ' + esc(d.children) + ' children (other questions on this statement: ' + esc(d.statement_pct_right) + '%)</span>';
       if (d.top_wrong != null) h += '<b>Most common wrong</b><span>' + esc(d.options ? optText(d.options, d.top_wrong) : d.top_wrong) + ' (' + esc(d.top_wrong_children) + ' children)</span>';
     }
-    h += '</div><div class="why">' + esc(k.why) + '</div>'
+    h += '</div><div class="why"><b>What happened:</b> ' + esc(k.what) + '<br><b>What to do:</b> ' + esc(k.todo) + '</div>'
       + (sg.note ? '<div class="note" style="margin:0 0 6px">' + esc(sg.note) + '</div>' : '')
-      + '<div class="acts"><button class="btn ghost sact" data-i="' + i + '" data-s="dismissed">Nothing wrong</button>'
-      + '<button class="btn teal sact" data-i="' + i + '" data-s="fixed">Fixed</button></div></div>';
+      + '<div class="acts"><button class="btn ghost sact" data-i="' + i + '" data-s="dismissed">' + esc(k.no) + '</button>'
+      + '<button class="btn teal sact" data-i="' + i + '" data-s="fixed">' + esc(k.yes) + '</button></div></div>';
     return h;
   }
 
@@ -148,8 +166,10 @@
           + '</div></div>';
       });
     }
-    h += '<h2>Things to look at</h2><p class="sub">Signs that a question itself may be wrong, found by the same weekly check. Nothing here changes any marks. '
-      + 'Choose <b>Nothing wrong</b> if it is a genuine mistake by children, or <b>Fixed</b> once the question has been corrected (and any children who were right re-marked).</p>';
+    h += '<h2>Things to look at</h2><p class="sub">Questions or answers that may need a person to look at them, found by the same weekly check. '
+      + 'Nothing here changes any marks by itself. Each card says what happened and what to do. '
+      + 'The two buttons only record what was decided and take the card off this list. They do not change any question or mark. '
+      + 'Fixing something (a question, our answer, a marking rule, or giving children the mark) is done by Claude when you ask.</p>';
     if (!signals.length) h += '<div class="empty">Nothing to look at.</div>';
     signals.forEach(function(sg, i){ h += signalCard(sg, i); });
     h += '<div class="bar"><span class="grow"></span><button class="btn ghost" id="run">Run the check now</button></div>';
@@ -165,7 +185,7 @@
       b.onclick = function(){
         var sg = signals[+b.dataset.i], st = b.dataset.s;
         b.disabled = true;
-        call({ action:'signal', keys:[sg.key], status: st }).then(function(){ message = st === 'fixed' ? 'Marked as fixed.' : 'Marked as nothing wrong.'; load(); })
+        call({ action:'signal', keys:[sg.key], status: st }).then(function(){ message = st === 'fixed' ? 'Closed: recorded as fixed.' : 'Closed: nothing to fix.'; load(); })
           .catch(function(e){ message = e.message; render(); });
       };
     });
