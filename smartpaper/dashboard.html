@@ -228,10 +228,12 @@
     .how-h { font-weight: 700; color: var(--ink); font-size: 0.8rem; margin-bottom: 4px; }
     .how ol { margin: 0 0 0 18px; } .how li { margin-top: 3px; }
     .caution { background: var(--amber-soft); color: #6E4A0C; border-radius: 10px; padding: 9px 12px; font-size: 0.84rem; margin-top: 10px; line-height: 1.45; }
-    .prow { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 10px; gap: 10px; align-items: center; width: 100%; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 4px; text-align: left; color: var(--ink); border-radius: 6px; }
+    .prow { display: grid; grid-template-columns: 30px minmax(64px, 1fr) auto 10px; gap: 10px; align-items: center; width: 100%; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 4px; text-align: left; color: var(--ink); border-radius: 6px; }
     .prow:hover { background: #fff; }
-    .prow .pfig { text-align: right; font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+    .prow .pfig { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
     .prow .pfig .badge { margin-right: 6px; }
+    .prow .pfig .seq { margin-right: 0; }
+    .prow .pfig .pw { font-size: 0.72rem; color: var(--faint); }
     .seq { display: inline-flex; gap: 2px; vertical-align: -1px; margin-right: 8px; }
     .seq i { width: 9px; height: 9px; border-radius: 2px; background: var(--teal); }
     .seq i.w { background: #fff; border: 1.5px solid var(--terra); }
@@ -431,7 +433,7 @@
       <li><b>Score</b> (out of 100) is SmartPaper's overall accuracy figure, the same one parents see. It starts cautiously, so one paper can't push it very high or low, and settles to the pupil's true accuracy as they practise. Only shown once a pupil has finished a practice paper.</li>
       <li><b>The six groups</b>, in this order of priority: <b>Needs support</b> = score under 55 after at least 3 papers. <b>Gone quiet</b> = has practised, but nothing for 7+ days (their score is still shown). <b>Not started</b> = no practice paper yet. <b>Getting started</b> = fewer than 3 papers, too early to judge. <b>Doing brilliantly</b> = score 75+ and practising within the last 7 days. <b>On track</b> = everyone else.</li>
       <li><b>Practised in the last 7 days</b> = finished a practice paper in the last 7 days. <b>Papers this week</b> counts papers since Monday.</li>
-      <li><b>Topic accuracy</b> is worked out from real answers: a pupil's figure for a topic is their most recent 10 answers on it (for example 6 of 10 right = 60%), and counts once they have answered 3 or more. Questions a pupil left blank are not counted (they still count as wrong in the paper score, as in a real exam). On the topic chart <b>each dot is one pupil</b> (where more than 10 pupils share a figure they are drawn as a bar, taller meaning more pupils) and the black line is the class figure: the plain average of those pupils, so every pupil weighs the same. A class figure needs at least 2 pupils. The grey marker is the same figure for all SmartPaper pupils in the same year group, including this school's own pupils, and is only shown where at least 5 pupils are in it. (The app's own topic meter for parents is a smoothed running figure, so it can differ a little from this one.)</li>
+      <li><b>Topic accuracy</b> is worked out from real answers, by the same rule as the topic figure parents see in the app: a pupil's figure for a topic is the share they got right of all their answers on it (for example 6 of 10 right = 60%), and counts once they have answered 3 or more. Once a pupil has more than 15 answers on a topic, newer papers count for more, so the figure follows how they are doing now. Questions a pupil left blank are not counted (they still count as wrong in the paper score, as in a real exam). On the topic chart <b>each dot is one pupil</b> (where more than 10 pupils share a figure they are drawn as a bar, taller meaning more pupils) and the black line is the class figure: the plain average of those pupils, so every pupil weighs the same. A class figure needs at least 2 pupils. The grey marker is the same figure for all SmartPaper pupils in the same year group, including this school's own pupils, and is only shown where at least 5 pupils are in it. (The app rounds after every paper, so its figure can be a point different from this one.)</li>
       <li><b>Colours</b> on topic and curriculum figures mean the same everywhere: under 60% red-brown, 60 to 79% purple, 80% or more green.</li>
       <li><b>Where a number comes from:</b> click any topic or curriculum statement to see the pupils in the figure, how it was worked out, and the questions they were asked, with the answers that were marked wrong. The questions listed are exactly the ones the figure is built from.</li>
       <li><b>National curriculum statements</b> use the wording of the GOV.UK programmes of study; a few long entries are shortened or combine neighbouring lines (Reception uses the Early Years goals, Year 7 the key stage 3 programme). English covers reading, spelling, grammar and punctuation; handwriting, composition and spoken language are not covered. Every SmartPaper question is linked to the statement for the year its content is taught, so a class also sees revision of earlier years and stretch from later years. A pupil's figure for a statement is their most recent 10 answers on it, and counts once they have answered 3 or more. A class figure is the average of those pupils and needs at least 3 of them. Under 60% is a weak spot; 80% or more is secure. Questions left blank are not counted here either.</li>
@@ -468,8 +470,13 @@ const MIN_TOPIC_Q = 3;       // answered questions before a topic counts
 const MIN_CLASS_N = 2;       // pupils with data before a class topic figure is shown
 const NC_MIN_CLASS_N = 3;    // pupils with data before a class curriculum-statement figure is shown
 const LIST_PREVIEW = 5;      // people shown per "who needs you" card before "show all"
-// One rule for topics (teacher_topics, migration 0091) and curriculum statements (nc_progress_rows, 0083):
-// a pupil's figure = their most recent 10 answers; it counts once they have MIN_TOPIC_Q+ answers.
+// Topics (teacher_topics, migration 0093) use the app's own rule: the share right of ALL a pupil's
+// answers on the topic; once a topic has more than TOPIC_PLAIN_UPTO answers before the pupil's latest
+// paper, newer papers count for more (the same weighting the app uses), and the row is marked weighted.
+// Curriculum statements (nc_progress_rows, 0083) use a pupil's most recent 10 answers.
+// Either counts once the pupil has MIN_TOPIC_Q+ answers.
+const TOPIC_PLAIN_UPTO = 15; // answers on a topic before newer papers start to count for more
+const SEQ_MAX = 12;          // right/wrong marks drawn per pupil (their latest)
 // A class topic figure needs MIN_CLASS_N such pupils, a class statement figure NC_MIN_CLASS_N.
 const NC_WEAK_BELOW = 60;    // under this = weak spot (class) / to practise (pupil)
 const NC_SECURE_FROM = 80;   // at or above = secure
@@ -572,12 +579,12 @@ function statusOf(s) {
 function buildStudents(report) {
   const list = (report.cohort || []).map(c => {
     const topics = {}, topicsFew = {};
-    // Topic figures (teacher_topics, migration 0091): a pupil's most recent 10 answers on the topic,
-    // the same rule as the curriculum statements. n = answers in the figure, k = right, t = answers in all.
+    // Topic figures (teacher_topics, migration 0093), the app's rule. n = all answers on the topic,
+    // k = right, fig = the figure, w = newer papers count for more (so fig is not simply k / n).
     (c.tp || []).forEach(r => {
-      const [tag, n, k, t] = r;
+      const [tag, n, k, t, fig, w] = r;
       if (!TOPIC_LABEL[tag] || !(n > 0)) return;
-      if (n >= MIN_TOPIC_Q) topics[tag] = { acc: Math.round((k / n) * 100), n, k, t };
+      if (n >= MIN_TOPIC_Q) topics[tag] = { acc: typeof fig === 'number' ? fig : Math.round((k / n) * 100), n, k, t, w: !!w };
       else topicsFew[tag] = { n, k, t };   // shown as "too few answers", never in a figure
     });
     // Curriculum statements this pupil has answered: [code, recent_n, recent_correct, answers_total].
@@ -724,7 +731,9 @@ function stripHTML(pts, o) {
   const benchMark = typeof o.bench === 'number' ? `<i class="bench" style="left:${Math.round(o.bench)}%" data-tip="${esc('All SmartPaper pupils in the same year group: ' + Math.round(o.bench) + '%')}"></i>` : '';
   return `<div class="strip ${o.labels ? 'lab' : ''}">${grid}${labs}${benchMark}${marks}${meanMark}</div>`;
 }
-const topicPts = (list, tag) => list.filter(s => s.topics[tag]).map(s => ({ v: s.topics[tag].acc, id: s.id, tip: `${nm(s)}: ${ncRight(s.topics[tag])} (${s.topics[tag].acc}%)` }));
+const WEIGHTED_NOTE = 'newer papers count more';
+const topicRight = r => ncRight(r) + (r.w ? ', ' + WEIGHTED_NOTE : '');
+const topicPts = (list, tag) => list.filter(s => s.topics[tag]).map(s => ({ v: s.topics[tag].acc, id: s.id, tip: `${nm(s)}: ${topicRight(s.topics[tag])} (${s.topics[tag].acc}%)` }));
 const topicFew = (list, tag) => list.filter(s => !s.topics[tag] && s.topicsFew[tag]);
 
 // Four questions a teacher asks, each answered by one number and one small picture.
@@ -845,7 +854,7 @@ function renderTopics() {
   const list = scoped(), ct = classTopics(list), bench = benchmarkFor(list);
   const tags = Object.keys(ct).sort((a, b) => ct[a].acc - ct[b].acc);
   setT('topics-title', SCOPE === 'all' ? 'What to revisit across the school' : `What to revisit in ${yearName(parseInt(SCOPE, 10))}`);
-  setT('topics-sub', 'Weakest first, from each pupil\'s most recent 10 answers on the topic. Click a topic to see the pupils and questions behind its figure.');
+  setT('topics-sub', 'Weakest first, from all of each pupil\'s answers on the topic, worked out as in the parents\' app. Click a topic to see the pupils and questions behind its figure.');
   if (!tags.length) {
     setH('topics', `<div class="none" style="border:0">Not enough data yet. A topic appears once at least ${MIN_CLASS_N} pupils have answered ${MIN_TOPIC_Q}+ questions in it.</div>`);
     return;
@@ -986,7 +995,7 @@ function pupilView(id) {
   const bench = BENCH_BY_YEAR[s.yearGroup] || {};
   const topics = Object.keys(s.topics).sort((a, b) => s.topics[a].acc - s.topics[b].acc);
   const fewTopics = Object.keys(s.topicsFew).filter(t => !s.topics[t]);
-  const tRow = t => { const a = s.topics[t].acc, b = bench[t]; return `<div class="topic" role="button" tabindex="0" style="cursor:pointer" data-topic="${t}" data-in="${s.yearGroup}" data-tip="${esc(`${ncRight(s.topics[t])}, most recent answers. Click to see ${yearName(s.yearGroup)} on this topic.`)}"><div class="tn">${esc(topicLabel(t))}<small>${esc(ncRight(s.topics[t]))}</small></div>
+  const tRow = t => { const a = s.topics[t].acc, b = bench[t]; return `<div class="topic" role="button" tabindex="0" style="cursor:pointer" data-topic="${t}" data-in="${s.yearGroup}" data-tip="${esc(`${ncRight(s.topics[t])}, all answers so far${s.topics[t].w ? '. With this many answers, ' + WEIGHTED_NOTE + ', so the figure follows how ' + first(s) + ' is doing now' : ''}. Click to see ${yearName(s.yearGroup)} on this topic.`)}"><div class="tn">${esc(topicLabel(t))}<small>${esc(topicRight(s.topics[t]))}</small></div>
     <div class="track"><div class="fill" style="width:${a}%;background:${accColor(a)}"></div>${typeof b === 'number' ? `<div class="tick" style="left:calc(${Math.round(b)}% - 1px)"></div>` : ''}</div>
     <div class="tv" style="color:${accColor(a)}">${a}%</div></div>`; };
   const html = `${backHTML()}
@@ -1094,6 +1103,7 @@ function topicView(e) {
   const tag = e.key, list = listFor(e.scope);
   const counted = list.filter(s => s.topics[tag]), few = topicFew(list, tag);
   const vals = counted.map(s => s.topics[tag].acc).sort((a, b) => a - b);
+  const nW = counted.filter(s => s.topics[tag].w).length;
   const has = vals.length >= MIN_CLASS_N, fig = has ? Math.round(mean(vals)) : null;
   const bench = benchmarkFor(list)[tag], label = esc(topicLabel(tag));
   const sts = Object.values(NC).filter(st => st.topic === tag).map(st => ({ st, c: classNc(list, st.code) })).filter(x => x.c.practised)
@@ -1108,7 +1118,8 @@ function topicView(e) {
     ${vals.length ? stripHTML(topicPts(list, tag), { w: 480, mean: fig, bench, labels: true }) : ''}
     ${has ? smallN(vals.length) : ''}
     <div class="how"><div class="how-h">How this figure is worked out</div><ol>
-      <li>Each pupil's figure is their most recent 10 ${label} answers (fewer if they have answered fewer). Questions left blank are not counted.</li>
+      <li>Each pupil's figure is the share they got right of all their ${label} answers (for example 7 of 9 right = 78%). Questions left blank are not counted. It is worked out the same way as the topic figure parents see in the app.</li>
+      <li>Once a pupil has more than ${TOPIC_PLAIN_UPTO} answers on the topic before their latest paper, ${WEIGHTED_NOTE}, so the figure follows how they are doing now and is no longer the plain share. ${nW ? `That applies to <b>${plural(nW, 'pupil')}</b> here, marked below.` : 'No pupil here has that many yet.'}</li>
       <li>A pupil is included once they have ${MIN_TOPIC_Q} or more answers: <b>${plural(vals.length, 'pupil')}</b> of the ${counted.length + few.length} who have answered a ${label} question.</li>
       ${has ? `<li>The class figure is the plain average of those pupils, so each pupil weighs the same: ${sumLine(vals)}.</li>` : `<li>A class figure needs at least ${MIN_CLASS_N} such pupils.</li>`}
       ${typeof bench === 'number' ? `<li>For comparison, all SmartPaper pupils in the same year group average <b>${Math.round(bench)}%</b>, worked out the same way (the grey marker).</li>` : ''}
@@ -1129,14 +1140,15 @@ function topicView(e) {
 // the two always agree unless new answers have come in since the page loaded, which is then said.
 function pupilsHTML(e, det) {
   const list = listFor(e.scope), f = s => figOf(s, e);
-  const who = list.filter(f).sort((a, b) => (f(b).n >= MIN_TOPIC_Q) - (f(a).n >= MIN_TOPIC_Q) || (f(a).k / f(a).n) - (f(b).k / f(b).n) || f(b).n - f(a).n);
+  const figPct = r => (typeof r.acc === 'number' ? r.acc : Math.round((r.k / r.n) * 100));
+  const who = list.filter(f).sort((a, b) => (f(b).n >= MIN_TOPIC_Q) - (f(a).n >= MIN_TOPIC_Q) || figPct(f(a)) - figPct(f(b)) || f(b).n - f(a).n);
   const dp = det ? Object.fromEntries((det.pupils || []).map(x => [x.child_id, x])) : {};
   const stale = det && (who.some(s => !dp[s.id] || dp[s.id].n !== f(s).n || dp[s.id].k !== f(s).k) || (det.pupils || []).length !== who.length);
-  const seq = s => { const x = dp[s.id]; return x && x.seq && !stale ? `<span class="seq" data-tip="Their most recent answers, newest first. Filled is right, outlined is wrong.">${x.seq.split('').map(c => `<i class="${c === '1' ? '' : 'w'}"></i>`).join('')}</span>` : ''; };
-  const row = s => { const r = f(s), ok = r.n >= MIN_TOPIC_Q, acc = Math.round((r.k / r.n) * 100); return `<button class="prow st-${s.status}" data-pupil="${esc(s.id)}"><span class="pav">${esc(initial(s))}</span><span class="pname">${esc(nm(s))}${yrTag(s, e)}</span>
-      <span class="pfig">${seq(s)}${ok ? `<span class="badge ${band(acc)}">${acc}%</span>` : ''}${esc(ncRight(r))}${ok ? '' : ' · not counted yet'}</span><span class="pgo">›</span></button>`; };
+  const seq = s => { const x = dp[s.id]; return x && x.seq && !stale ? `<span class="seq" data-tip="Their most recent answers, newest first. Filled is right, outlined is wrong.">${x.seq.slice(0, SEQ_MAX).split('').map(c => `<i class="${c === '1' ? '' : 'w'}"></i>`).join('')}</span>` : ''; };
+  const row = s => { const r = f(s), ok = r.n >= MIN_TOPIC_Q, acc = figPct(r); return `<button class="prow st-${s.status}" data-pupil="${esc(s.id)}"><span class="pav">${esc(initial(s))}</span><span class="pname">${esc(nm(s))}${yrTag(s, e)}</span>
+      <span class="pfig"><span>${ok ? `<span class="badge ${band(acc)}">${acc}%</span>` : ''}${esc(ncRight(r))}${ok ? '' : ' · not counted yet'}</span>${seq(s)}${ok && r.w ? `<span class="pw">${WEIGHTED_NOTE}</span>` : ''}</span><span class="pgo">›</span></button>`; };
   setH('d-pupils', (who.length ? who.map(row).join('') : '<div class="none" style="border:0;padding-left:0">Nobody yet.</div>') +
-    (det && !stale && who.length ? `<div class="d-note" style="margin-top:8px"><span class="seq"><i></i></span>right <span class="seq" style="margin-left:8px"><i class="w"></i></span>wrong, newest answer first.${who.some(s => f(s).t > f(s).n) ? ' Pupils with more than 10 answers show only their latest 10.' : ''}</div>` : '') +
+    (det && !stale && who.length ? `<div class="d-note" style="margin-top:8px"><span class="seq"><i></i></span>right <span class="seq" style="margin-left:8px"><i class="w"></i></span>wrong, newest answer first.${e.type === 'nc' ? (who.some(s => f(s).t > f(s).n) ? ' Pupils with more than 10 answers show only their latest 10.' : '') : (who.some(s => f(s).n > SEQ_MAX) ? ` Pupils with more than ${SEQ_MAX} answers show their latest ${SEQ_MAX} here. All of their answers are in the figure and in the questions below.` : '')}</div>` : '') +
     (stale ? `<div class="caution">New answers have come in since this page loaded. Press Refresh at the top to bring the figures up to date.</div>` : ''));
 }
 function ncView(e) {
