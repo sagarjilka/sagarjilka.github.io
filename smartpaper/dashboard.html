@@ -248,6 +248,18 @@
     .q-wrong { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
     .q-wrong span { background: var(--terra-soft); color: #8A3F25; border-radius: 7px; padding: 2px 8px; font-size: 0.8rem; overflow-wrap: anywhere; }
     .q-note { font-size: 0.75rem; color: var(--faint); margin-top: 5px; }
+    /* one pupil's answers on a topic or statement */
+    .q.pa-wrong { border-left: 4px solid var(--terra); } .q.pa-right { border-left: 4px solid var(--teal); }
+    .q.pa-blank, .q.pa-old { border-left: 4px solid var(--line); }
+    .q-pic { white-space: pre-line; overflow-wrap: anywhere; background: var(--grey-soft); border-radius: 8px; padding: 7px 10px; margin-top: 7px; font-size: 0.82rem; color: var(--muted); }
+    .q-img { display: block; max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 7px; border: 1px solid var(--line); }
+    .q-opts { margin-top: 7px; font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+    .q-ans { margin-top: 8px; overflow-wrap: anywhere; color: var(--muted); } .q-ans b { color: var(--ink); border-radius: 7px; padding: 2px 8px; }
+    .q-ans.no b { background: var(--terra-soft); color: #8A3F25; } .q-ans.ok b { background: var(--teal-soft); color: #0E6B5C; }
+    .pa-h { font-weight: 700; font-size: 0.86rem; margin: 16px 0 2px; }
+    .pa-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 2px 0 4px; } .pa-links .linkbtn { padding: 0; }
+    .topic.go { grid-template-columns: 170px 1fr 46px 10px; border-radius: 8px; } .topic.go:hover { background: #fff; }
+    .few-links .linkbtn { padding: 0; font-size: inherit; }
     .d-note { font-size: 0.8rem; color: var(--muted); margin: 2px 0 6px; line-height: 1.45; }
     .loading { color: var(--faint); font-size: 0.86rem; padding: 10px 0; }
 
@@ -297,7 +309,7 @@
     @media (max-width: 640px) {
       .topbar { padding: 8px 14px; height: auto; min-height: 56px; flex-wrap: wrap; } .topbar-right { flex-wrap: wrap; gap: 8px; } .teacher-name, .pilot-badge, .avatar { display: none; } .school-badge { max-width: 170px; } .btn { padding: 6px 10px; } .page { padding: 18px 14px 60px; }
       .head h1 { font-size: 1.55rem; } .kpi-v { font-size: 2rem; } .search { width: 100%; } .glance { grid-template-columns: 1fr; }
-      .topic { grid-template-columns: 112px 1fr 42px; } .taxis, .trow { grid-template-columns: 104px 1fr 54px 10px; gap: 8px; } .taxis .mid { display: none; }
+      .topic { grid-template-columns: 112px 1fr 42px; } .topic.go { grid-template-columns: 112px 1fr 42px 10px; } .taxis, .trow { grid-template-columns: 104px 1fr 54px 10px; gap: 8px; } .taxis .mid { display: none; }
       .ncrow { grid-template-columns: 1fr 104px 10px; } .ncrow .pp { display: none; }
     }
     @media print {
@@ -519,7 +531,7 @@ let SCOPE = null, FILTER = 'all', SORT = { col: 'status', dir: 1 };
 let SELECTED = null, HIDE = false, SHOW_ALL_TOPICS = false;
 let NC = {}, NC_SUBJECT = 'maths', NC_FILTER = 'all', NC_OPEN = null, NC_SHOW_OTHER = false, NC_OTHER_OPEN = false;
 const EXPANDED = {};
-let DSTACK = [], DETAIL = {};   // drawer history (topic / statement / pupil) and fetched question lists
+let DSTACK = [], DETAIL = {};   // drawer history (topic / statement / pupil / one pupil's answers) and fetched question lists
 try { HIDE = localStorage.getItem('sp_hide_names') === '1'; } catch (_) {}
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
@@ -976,17 +988,19 @@ function verdictFor(s) {
   }
 }
 // One pupil's curriculum statements, for the one-page summary.
-function pupilNcHTML(s) {
+function pupilNcHTML(s, fl) {
   if (!Object.keys(NC).length) return '';
   const p = pupilNc(s), f = esc(first(s));
-  const line = r => `<button class="srow" data-nc="${esc(r.st.code)}" data-in="${s.yearGroup}"><span><span class="nc-yr">${esc(ncYearShort(r.st))}</span>${esc(r.st.text)}</span><span class="sfig"><b style="color:var(--ink)">${esc(ncRight(r))}</b></span><span class="pgo">›</span></button>`;
+  const line = r => `<button class="srow" data-pa="${esc(s.id)}" data-pa-nc="${esc(r.st.code)}"><span><span class="nc-yr">${esc(ncYearShort(r.st))}</span>${esc(r.st.text)}</span><span class="sfig"><b style="color:var(--ink)">${esc(ncRight(r))}</b></span><span class="pgo">›</span></button>`;
   let h = `<div class="d-h">National curriculum</div>`;
   if (!p.counted) return h + `<div class="none" style="border:0;padding-left:0">No statement has enough answers yet. One shows once ${f} has answered ${MIN_TOPIC_Q}+ questions on it.</div>`;
-  h += `<div class="mut" style="font-size:.8rem;margin-bottom:4px">${plural(p.counted, 'statement')} with enough answers, from ${f}'s most recent answers on each.</div>`;
-  const more = n => (n > 5 ? `<div class="mut" style="font-size:.8rem;padding-top:4px">and ${n - 5} more</div>` : '');
-  h += `<div style="font-weight:600;font-size:.88rem;margin-top:10px">To practise</div>` + (p.weak.length ? p.weak.slice(0, 5).map(line).join('') + more(p.weak.length) : `<div class="none" style="border:0;padding-left:0">Nothing under ${NC_WEAK_BELOW}% at the moment.</div>`);
-  if (p.secure.length) h += `<div style="font-weight:600;font-size:.88rem;margin-top:12px">Going well</div>` + p.secure.slice(0, 5).map(line).join('') + more(p.secure.length);
-  return h;
+  h += `<div class="mut" style="font-size:.8rem;margin-bottom:4px">${plural(p.counted, 'statement')} with enough answers, from ${f}'s most recent answers on each. Click one to see the questions and ${f}'s answers.</div>`;
+  const all = !!(fl && fl.allNc);
+  const cut = rows => (all ? rows : rows.slice(0, 5)).map(line).join('');
+  const more = Math.max(p.weak.length, p.secure.length) > 5 ? `<button class="linkbtn" data-ptoggle="allNc">${all ? 'Show fewer statements' : 'Show all ' + (p.weak.length + p.secure.length) + ' statements'}</button>` : '';
+  h += `<div style="font-weight:600;font-size:.88rem;margin-top:10px">To practise</div>` + (p.weak.length ? cut(p.weak) : `<div class="none" style="border:0;padding-left:0">Nothing under ${NC_WEAK_BELOW}% at the moment.</div>`);
+  if (p.secure.length) h += `<div style="font-weight:600;font-size:.88rem;margin-top:12px">Going well</div>` + cut(p.secure);
+  return h + more;
 }
 function pupilView(id) {
   const s = STUDENTS.find(x => x.id === id);
@@ -995,9 +1009,10 @@ function pupilView(id) {
   const bench = BENCH_BY_YEAR[s.yearGroup] || {};
   const topics = Object.keys(s.topics).sort((a, b) => s.topics[a].acc - s.topics[b].acc);
   const fewTopics = Object.keys(s.topicsFew).filter(t => !s.topics[t]);
-  const tRow = t => { const a = s.topics[t].acc, b = bench[t]; return `<div class="topic" role="button" tabindex="0" style="cursor:pointer" data-topic="${t}" data-in="${s.yearGroup}" data-tip="${esc(`${ncRight(s.topics[t])}, all answers so far${s.topics[t].w ? '. With this many answers, ' + WEIGHTED_NOTE + ', so the figure follows how ' + first(s) + ' is doing now' : ''}. Click to see ${yearName(s.yearGroup)} on this topic.`)}"><div class="tn">${esc(topicLabel(t))}<small>${esc(topicRight(s.topics[t]))}</small></div>
+  const top0 = DSTACK[DSTACK.length - 1], fl = top0 && top0.type === 'pupil' && top0.key === id ? top0 : {};
+  const tRow = t => { const a = s.topics[t].acc, b = bench[t]; return `<div class="topic go" role="button" tabindex="0" style="cursor:pointer" data-pa="${esc(s.id)}" data-pa-topic="${t}" aria-label="${esc(`${topicLabel(t)}, ${ncRight(s.topics[t])}. Open to see the questions and answers`)}" data-tip="${esc(`${ncRight(s.topics[t])}, all answers so far${s.topics[t].w ? '. With this many answers, ' + WEIGHTED_NOTE + ', so the figure follows how ' + first(s) + ' is doing now' : ''}. Click to see the questions ${first(s)} was asked and what they answered.`)}"><div class="tn">${esc(topicLabel(t))}<small>${esc(topicRight(s.topics[t]))}</small></div>
     <div class="track"><div class="fill" style="width:${a}%;background:${accColor(a)}"></div>${typeof b === 'number' ? `<div class="tick" style="left:calc(${Math.round(b)}% - 1px)"></div>` : ''}</div>
-    <div class="tv" style="color:${accColor(a)}">${a}%</div></div>`; };
+    <div class="tv" style="color:${accColor(a)}">${a}%</div><span class="pgo">›</span></div>`; };
   const html = `${backHTML()}
     <button class="btn d-print" onclick="printPupil()" style="float:right;margin:0 36px 0 0">Print</button>
     <div class="d-head st-${s.status}">
@@ -1016,9 +1031,9 @@ function pupilView(id) {
     <div class="radar-legend" style="--c:#18B69E"><span><i></i>${esc(nm(s))}</span><span style="--c:#6354D6"><i class="dash"></i>${esc(yearName(s.yearGroup))} at this school</span></div>
     <canvas class="radar" id="d-radar"></canvas>` : ''}
     <div class="d-h">Topics, weakest first</div>
-    ${topics.length ? topics.slice(0, 8).map(tRow).join('') + `<div class="key"><span><i></i>Tick = average of all SmartPaper ${esc(yearName(s.yearGroup))} pupils, including this school</span></div>` : `<div class="none" style="border:0;padding-left:0">No topic data yet. A topic appears once ${esc(first(s))} has answered ${MIN_TOPIC_Q}+ questions in it.</div>`}
-    ${fewTopics.length ? `<div class="d-note" style="margin-top:8px">Too few answers to show yet: ${fewTopics.map(t => `${esc(topicLabel(t))} (${s.topicsFew[t].n})`).join(', ')}.</div>` : ''}
-    ${pupilNcHTML(s)}
+    ${topics.length ? `<div class="d-note">Click a topic to see the questions ${esc(first(s))} was asked and what they answered.</div>` + (fl.allT ? topics : topics.slice(0, 8)).map(tRow).join('') + (topics.length > 8 ? `<button class="linkbtn" data-ptoggle="allT">${fl.allT ? 'Show fewer topics' : 'Show all ' + topics.length + ' topics'}</button>` : '') + `<div class="key"><span><i></i>Tick = average of all SmartPaper ${esc(yearName(s.yearGroup))} pupils, including this school</span></div>` : `<div class="none" style="border:0;padding-left:0">No topic data yet. A topic appears once ${esc(first(s))} has answered ${MIN_TOPIC_Q}+ questions in it.</div>`}
+    ${fewTopics.length ? `<div class="d-note few-links" style="margin-top:8px">Too few answers for a figure yet (click to see them): ${fewTopics.map(t => `<button class="linkbtn" data-pa="${esc(s.id)}" data-pa-topic="${t}">${esc(topicLabel(t))} (${s.topicsFew[t].n})</button>`).join(', ')}.</div>` : ''}
+    ${pupilNcHTML(s, fl)}
     <div class="d-h">Practice each week</div>
     <div class="wk" style="height:96px">${weeklyHTML(s.weekly, REPORT.week_starts || [], 'paper')}</div>
     <div class="d-h">Latest papers</div>
@@ -1035,7 +1050,7 @@ function pupilView(id) {
 function showTop() {
   const e = DSTACK[DSTACK.length - 1];
   if (!e) return;
-  if (e.type === 'pupil') pupilView(e.key); else if (e.type === 'topic') topicView(e); else ncView(e);
+  if (e.type === 'pupil') pupilView(e.key); else if (e.type === 'pq') pupilAnswersView(e); else if (e.type === 'topic') topicView(e); else ncView(e);
   document.getElementById('overlay').classList.add('open');
   document.getElementById('drawer').scrollTop = 0;
 }
@@ -1045,8 +1060,8 @@ function openDrawer(id) { if (STUDENTS.some(x => x.id === id)) navTo({ type: 'pu
 function backHTML() {
   const prev = DSTACK[DSTACK.length - 2];
   if (!prev) return '';
-  const s = prev.type === 'pupil' ? STUDENTS.find(x => x.id === prev.key) : null;
-  const label = prev.type === 'pupil' ? (s ? nm(s) : 'pupil') : prev.type === 'topic' ? topicLabel(prev.key) : 'the statement';
+  const s = prev.type === 'pupil' ? STUDENTS.find(x => x.id === prev.key) : prev.type === 'pq' ? STUDENTS.find(x => x.id === prev.child) : null;
+  const label = prev.type === 'pupil' ? (s ? nm(s) : 'pupil') : prev.type === 'pq' ? (s ? first(s) + "'s answers" : 'the answers') : prev.type === 'topic' ? topicLabel(prev.key) : 'the statement';
   return `<button class="d-back" data-back>‹ Back to ${esc(label)}</button>`;
 }
 const drawerOpen = () => document.getElementById('overlay').classList.contains('open');
@@ -1071,6 +1086,94 @@ function loadQuestions(e) {
     if (drawerOpen() && sameEntry(DSTACK[DSTACK.length - 1], e)) setH('d-questions', `<div class="none" style="border:0;padding-left:0">Could not load the questions. <button class="linkbtn" style="padding:0" data-retry>Try again</button></div>`);
   });
 }
+// ─── ONE PUPIL'S ANSWERS ON A TOPIC OR STATEMENT (teacher-report "pupil", migration 0094) ───
+// From a pupil's summary ("Measurement, 0 of 4 right") to the questions they were asked and what
+// they answered. The server only answers for pupils of the signed-in teacher's school.
+const PA_WRONG = 10, PA_RIGHT = 4, PA_OTHER = 3;
+function paEntry(child, mode, code) {
+  const s = STUDENTS.find(x => x.id === child);
+  return { type: 'pq', key: child + '|' + mode + '|' + code, child, mode, code, scope: String(s ? s.yearGroup : 'all') };
+}
+const paFig = (s, e) => (e.mode === 'nc' ? s.nc[e.code] : (s.topics[e.code] || s.topicsFew[e.code]));
+async function fetchPupilAnswers(e) {
+  const key = e.type + '|' + e.key + '|' + e.scope;
+  if (DETAIL[key]) return DETAIL[key];
+  const p = { child_id: e.child };
+  if (e.mode === 'nc') p.nc_code = e.code; else p.topic = e.code;
+  const { data, error } = await sb.functions.invoke('teacher-report', { body: { pupil: p } });
+  if (error || !data || !data.pupil) throw new Error('pupil');
+  return (DETAIL[key] = data.pupil);
+}
+function loadPupilAnswers(e) {
+  fetchPupilAnswers(e).then(det => {
+    if (drawerOpen() && sameEntry(DSTACK[DSTACK.length - 1], e)) setH('d-questions', pupilAnswersHTML(e, det));
+  }).catch(() => {
+    if (drawerOpen() && sameEntry(DSTACK[DSTACK.length - 1], e)) setH('d-questions', `<div class="none" style="border:0;padding-left:0">Could not load the answers. <button class="linkbtn" style="padding:0" data-retry>Try again</button></div>`);
+  });
+}
+function pupilAnswersHTML(e, det) {
+  const s = STUDENTS.find(x => x.id === e.child);
+  if (!s) return '';
+  const f = esc(first(s)), r = paFig(s, e), all = det.answers || [];
+  if (!all.length) return `<div class="none" style="border:0;padding-left:0">No answers to show.</div>`;
+  const wrong = all.filter(a => a.counted && !a.ok), right = all.filter(a => a.counted && a.ok);
+  const blank = all.filter(a => a.blank), old = all.filter(a => !a.blank && !a.counted);
+  const stale = r ? (det.n !== r.n || det.k !== r.k) : det.n > 0;
+  const day = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const card = a => {
+    const cls = a.blank ? 'pa-blank' : !a.counted ? 'pa-old' : a.ok ? 'pa-right' : 'pa-wrong';
+    const verdict = a.blank ? 'Left blank' : a.ok ? 'Right' : 'Wrong';
+    const col = a.blank ? 'var(--faint)' : a.ok ? 'var(--teal)' : 'var(--terra)';
+    const tags = [esc(day(a.at))];
+    if (e.mode !== 'nc' && a.nc && NC[a.nc]) tags.push(`<span data-tip="${esc(NC[a.nc].text)}">${esc(ncYearShort(NC[a.nc]))} statement ${esc(a.nc)}</span>`);
+    if (a.passage) tags.push('About the passage “' + esc(shorten(String(a.passage), 40)) + '”');
+    const given = a.given == null ? '' : String(a.given), key = a.correct == null ? '' : String(a.correct);
+    const same = given.trim().toLowerCase() === key.trim().toLowerCase();
+    const pic = a.pic_text ? `<div class="q-pic">${esc(a.pic_text)}</div>` : '';
+    const img = a.img ? `<img class="q-img" loading="lazy" alt="The picture shown with this question" src="${esc(SB_URL + '/storage/v1/object/public/question-images/' + String(a.img).split('/').filter(x => x && x !== '.' && x !== '..').map(encodeURIComponent).join('/'))}">` : '';
+    const picNote = a.pic && !a.pic_text && !a.img ? `<div class="q-note">This question had a picture or an on-screen activity that is not shown here.</div>` : '';
+    const opts = Array.isArray(a.options) && a.options.length ? `<div class="q-opts">Choices: ${a.options.map(o => esc(o == null ? '' : o)).join(' &nbsp;·&nbsp; ')}</div>` : '';
+    const ans = a.blank ? `<div class="q-ans">${f} left this blank. It is not counted in the figure.</div>`
+      : `<div class="q-ans ${a.ok ? 'ok' : 'no'}">${f} answered: <b>${esc(given)}</b></div>`;
+    const keyLine = a.blank || !a.ok || !same ? `<div class="q-key">Marked right: <b>${esc(key)}</b></div>` : '';
+    return `<div class="q ${cls}"><div class="q-top"><span>${tags.filter(Boolean).join(' · ')}</span><b style="color:${col}">${verdict}</b></div>
+      <div class="q-body">${esc(a.body || '')}</div>${pic}${img}${picNote}${opts}${ans}${keyLine}</div>`;
+  };
+  const sec = (title, list, cap, note) => (list.length ? `<div class="pa-h">${title} (${list.length})</div>${note ? `<div class="d-note">${note}</div>` : ''}` +
+    (e.allQ ? list : list.slice(0, cap)).map(card).join('') + (!e.allQ && list.length > cap ? `<div class="q-note">and ${list.length - cap} more</div>` : '') : '');
+  const hidden = wrong.length > PA_WRONG || right.length > PA_RIGHT || blank.length > PA_OTHER || old.length > PA_OTHER;
+  const lead = e.mode === 'nc'
+    ? `The figure uses ${f}'s most recent ${det.older ? '10 ' : ''}answers on this statement: ${det.k} right, ${det.n - det.k} wrong.`
+    : `${f} has answered ${plural(det.n, 'question')} on this topic: ${det.k} right, ${det.n - det.k} wrong.`;
+  return (stale ? `<div class="caution" style="margin-bottom:8px">New answers have come in since this page loaded, so this list is newer than the figure above. Press Refresh at the top to bring the figure up to date.</div>` : '') +
+    `<div class="d-note">${lead} Newest first in each group. Answers are shown as ${f} gave them.</div>` +
+    sec('Wrong', wrong, PA_WRONG) + sec('Right', right, PA_RIGHT) +
+    sec('Left blank', blank, PA_OTHER, 'Blank answers count as wrong in the paper score, but are left out of topic and curriculum figures.') +
+    sec('Older answers', old, PA_OTHER, 'Not in the figure, which uses the most recent 10.') +
+    (hidden ? `<button class="linkbtn" data-more-q>${e.allQ ? 'Show fewer' : 'Show all ' + plural(all.length, 'answer')}</button>` : '');
+}
+function pupilAnswersView(e) {
+  const s = STUDENTS.find(x => x.id === e.child);
+  if (!s) return;
+  SELECTED = s.id;
+  const isNc = e.mode === 'nc', st = isNc ? NC[e.code] : null, r = paFig(s, e), f = esc(first(s));
+  const ok = r && r.n >= MIN_TOPIC_Q, acc = r ? (typeof r.acc === 'number' ? r.acc : Math.round((r.k / r.n) * 100)) : null;
+  const fig = !r ? `<b>-</b><span>No counted answers yet</span>`
+    : ok ? `<b style="color:${accColor(acc)}">${acc}%</b><span>${esc(ncRight(r))}${isNc ? (r.t > r.n ? ', from the most recent ' + r.n + ' answers' : '') : (r.w ? ', ' + WEIGHTED_NOTE : '')}</span>`
+    : `<b>-</b><span>${esc(ncRight(r))}. A figure shows once ${f} has ${MIN_TOPIC_Q} or more answers.</span>`;
+  const prev = DSTACK[DSTACK.length - 2];
+  const links = `<button class="linkbtn" ${isNc ? `data-nc="${esc(e.code)}"` : `data-topic="${esc(e.code)}"`} data-in="${s.yearGroup}">See ${esc(yearName(s.yearGroup))} on this ${isNc ? 'statement' : 'topic'} ›</button>` +
+    (prev && prev.type === 'pupil' && prev.key === s.id ? '' : `<button class="linkbtn" data-pupil="${esc(s.id)}">${esc(nm(s))}'s summary ›</button>`);
+  setH('drawer-content', `${backHTML()}
+    <div class="d-kicker">${esc(nm(s))} · ${esc(yearName(s.yearGroup))} · ${isNc ? 'Curriculum statement' + (st ? ' · ' + esc(ncYearShort(st)) : '') : 'Topic'}</div>
+    <div class="d-title ${isNc ? 'long' : ''}">${isNc ? (st ? esc(st.text) + `<span class="code">${esc(st.code)}</span>` : esc(e.code)) : esc(topicLabel(e.code))}</div>
+    <div class="d-fig">${fig}</div>
+    <div class="pa-links">${links}</div>
+    <div class="d-h">What ${f} was asked and answered</div>
+    <div id="d-questions"><div class="loading">Loading the answers…</div></div>`);
+  loadPupilAnswers(e);
+}
+
 const Q_PREVIEW = 6, WRONG_PREVIEW = 10;
 function questionsHTML(e, det) {
   const qs = det.questions || [];
@@ -1125,6 +1228,7 @@ function topicView(e) {
       ${typeof bench === 'number' ? `<li>For comparison, all SmartPaper pupils in the same year group average <b>${Math.round(bench)}%</b>, worked out the same way (the grey marker).</li>` : ''}
     </ol></div>
     <div class="d-h">Pupils who have answered it</div>
+    <div class="d-note">Click a pupil to see the questions they were asked and what they answered.</div>
     <div id="d-pupils"></div>
     <div class="d-note">${none === 0 ? 'Every pupil' : plural(none, 'pupil')} in ${esc(scopeName(e.scope).toLowerCase())} ${none === 0 ? 'has answered' : (none === 1 ? 'has' : 'have') + ' not answered'} a ${label} question.</div>
     ${sts.length ? `<div class="d-h">Curriculum statements in ${label}</div>
@@ -1145,7 +1249,7 @@ function pupilsHTML(e, det) {
   const dp = det ? Object.fromEntries((det.pupils || []).map(x => [x.child_id, x])) : {};
   const stale = det && (who.some(s => !dp[s.id] || dp[s.id].n !== f(s).n || dp[s.id].k !== f(s).k) || (det.pupils || []).length !== who.length);
   const seq = s => { const x = dp[s.id]; return x && x.seq && !stale ? `<span class="seq" data-tip="Their most recent answers, newest first. Filled is right, outlined is wrong.">${x.seq.slice(0, SEQ_MAX).split('').map(c => `<i class="${c === '1' ? '' : 'w'}"></i>`).join('')}</span>` : ''; };
-  const row = s => { const r = f(s), ok = r.n >= MIN_TOPIC_Q, acc = figPct(r); return `<button class="prow st-${s.status}" data-pupil="${esc(s.id)}"><span class="pav">${esc(initial(s))}</span><span class="pname">${esc(nm(s))}${yrTag(s, e)}</span>
+  const row = s => { const r = f(s), ok = r.n >= MIN_TOPIC_Q, acc = figPct(r); return `<button class="prow st-${s.status}" data-pa="${esc(s.id)}" ${e.type === 'nc' ? `data-pa-nc="${esc(e.key)}"` : `data-pa-topic="${esc(e.key)}"`} aria-label="${esc(nm(s) + ', ' + ncRight(r) + '. Open to see their answers')}"><span class="pav">${esc(initial(s))}</span><span class="pname">${esc(nm(s))}${yrTag(s, e)}</span>
       <span class="pfig"><span>${ok ? `<span class="badge ${band(acc)}">${acc}%</span>` : ''}${esc(ncRight(r))}${ok ? '' : ' · not counted yet'}</span>${seq(s)}${ok && r.w ? `<span class="pw">${WEIGHTED_NOTE}</span>` : ''}</span><span class="pgo">›</span></button>`; };
   setH('d-pupils', (who.length ? who.map(row).join('') : '<div class="none" style="border:0;padding-left:0">Nobody yet.</div>') +
     (det && !stale && who.length ? `<div class="d-note" style="margin-top:8px"><span class="seq"><i></i></span>right <span class="seq" style="margin-left:8px"><i class="w"></i></span>wrong, newest answer first.${e.type === 'nc' ? (who.some(s => f(s).t > f(s).n) ? ' Pupils with more than 10 answers show only their latest 10.' : '') : (who.some(s => f(s).n > SEQ_MAX) ? ` Pupils with more than ${SEQ_MAX} answers show their latest ${SEQ_MAX} here. All of their answers are in the figure and in the questions below.` : '')}</div>` : '') +
@@ -1174,6 +1278,7 @@ function ncView(e) {
       <li>Under ${NC_WEAK_BELOW}% is a weak spot. ${NC_SECURE_FROM}% or more is secure.</li>
     </ol></div>
     <div class="d-h">Pupils who have answered it</div>
+    <div class="d-note">Click a pupil to see the questions they were asked and what they answered.</div>
     <div id="d-pupils"></div>
     <div class="d-h">The questions behind these figures</div>
     <div id="d-questions">${c.practised ? '<div class="loading">Loading the questions…</div>' : '<div class="none" style="border:0;padding-left:0">No answers yet.</div>'}</div>`);
@@ -1493,8 +1598,12 @@ document.addEventListener('click', e => {
   const inDrawer = !!e.target.closest('#drawer'), top = DSTACK[DSTACK.length - 1];
   const scopeOf = el => el.dataset.in || (inDrawer && top && top.scope) || SCOPE;
   if (e.target.closest('[data-back]')) { navBack(); return; }
-  if (e.target.closest('[data-more-q]')) { if (top) { top.allQ = !top.allQ; const d = DETAIL[top.type + '|' + top.key + '|' + top.scope]; if (d) setH('d-questions', questionsHTML(top, d)); } return; }
-  if (e.target.closest('[data-retry]')) { if (top) { setH('d-questions', '<div class="loading">Loading the questions…</div>'); loadQuestions(top); } return; }
+  if (e.target.closest('[data-more-q]')) { if (top) { top.allQ = !top.allQ; const d = DETAIL[top.type + '|' + top.key + '|' + top.scope]; if (d) setH('d-questions', top.type === 'pq' ? pupilAnswersHTML(top, d) : questionsHTML(top, d)); } return; }
+  if (e.target.closest('[data-retry]')) { if (top) { setH('d-questions', `<div class="loading">Loading the ${top.type === 'pq' ? 'answers' : 'questions'}…</div>`); if (top.type === 'pq') loadPupilAnswers(top); else loadQuestions(top); } return; }
+  const pt = e.target.closest('[data-ptoggle]');
+  if (pt) { if (top && top.type === 'pupil') { top[pt.dataset.ptoggle] = !top[pt.dataset.ptoggle]; pupilView(top.key); } return; }
+  const pa = e.target.closest('[data-pa]');
+  if (pa) { if (STUDENTS.some(x => x.id === pa.dataset.pa)) navTo(paEntry(pa.dataset.pa, pa.dataset.paNc ? 'nc' : 'topic', pa.dataset.paNc || pa.dataset.paTopic), inDrawer); return; }
   const pu = e.target.closest('[data-pupil]');
   if (pu) { if (STUDENTS.some(x => x.id === pu.dataset.pupil)) navTo({ type: 'pupil', key: pu.dataset.pupil }, inDrawer); return; }
   const tp = e.target.closest('[data-topic]');
@@ -1573,7 +1682,7 @@ function applyReport(report) {
   document.getElementById('login-gate').style.display = 'none';
   applyNamesButton();
   renderAll();
-  if (drawerOpen()) { DSTACK = DSTACK.filter(e => e.type !== 'pupil' || STUDENTS.some(x => x.id === e.key)); if (DSTACK.length) showTop(); else closeDrawer(); }
+  if (drawerOpen()) { DSTACK = DSTACK.filter(e => (e.type !== 'pupil' || STUDENTS.some(x => x.id === e.key)) && (e.type !== 'pq' || STUDENTS.some(x => x.id === e.child))); if (DSTACK.length) showTop(); else closeDrawer(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderClassRadar(); renderPupilRadar(); });
 }
 
