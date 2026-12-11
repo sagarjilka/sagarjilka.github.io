@@ -59,33 +59,64 @@
     .chip.active { background: var(--violet); border-color: var(--violet); color: #fff; }
     .chip .n { opacity: 0.65; font-weight: 500; margin-left: 4px; }
 
-    .summary { background: var(--violet-soft); border-left: 4px solid var(--violet); border-radius: 12px; padding: 15px 18px; font-size: 1.05rem; font-weight: 500; line-height: 1.5; margin-bottom: 18px; }
-    .summary b { font-weight: 700; }
-
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
     .card h2 { font-family: var(--display); font-size: 1.15rem; font-weight: 600; letter-spacing: -0.2px; }
     .card .sub { color: var(--muted); font-size: 0.84rem; margin: 2px 0 14px; }
     section { margin-top: 22px; scroll-margin-top: 76px; }
 
-    /* tiles */
-    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-    .tile-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-    .tile-value { font-family: var(--display); font-size: 2.5rem; font-weight: 600; line-height: 1.1; margin: 4px 0 2px; letter-spacing: -1px; }
-    .tile-value small { font-size: 1.1rem; color: var(--faint); font-weight: 500; letter-spacing: 0; }
-    .tile-sub { font-size: 0.8rem; color: var(--muted); }
-    .tile.alert .tile-value { color: var(--terra); }
+    /* at a glance: four questions, each answered by one number and one small picture */
+    .glance { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 15px 17px 12px; color: var(--ink); display: flex; flex-direction: column; min-width: 0; }
+    .kpi[role="button"] { cursor: pointer; }
+    .kpi[role="button"]:hover, .kpi[role="button"]:focus-visible { border-color: var(--violet); outline: 0; }
+    .kpi-q { font-size: 0.72rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); }
+    .kpi-v { font-family: var(--display); font-size: 2.35rem; font-weight: 600; line-height: 1.1; letter-spacing: -1px; margin-top: 4px; }
+    .kpi-v small { font-size: 1.05rem; color: var(--faint); font-weight: 500; letter-spacing: 0; }
+    .kpi-l { font-size: 0.84rem; color: var(--muted); font-weight: 500; }
+    .kpi-viz { margin-top: 12px; }
+    .kpi-f { font-size: 0.75rem; color: var(--faint); margin-top: 8px; line-height: 1.35; }
+    .kpi-go { margin-top: auto; padding-top: 8px; font-size: 0.78rem; font-weight: 600; color: var(--violet); }
+    .mc { display: flex; align-items: flex-end; gap: 4px; height: 48px; }
+    .mc-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+    .mc-bar { width: 100%; background: #CFC9F2; border-radius: 3px 3px 0 0; min-height: 2px; }
+    .mc-bar.now { background: var(--violet); }
+    .mc-n { font-size: 0.68rem; font-weight: 700; line-height: 1; margin-bottom: 3px; color: var(--muted); }
+    .mc-x { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--faint); margin-top: 3px; }
+    .gbar { display: flex; height: 12px; gap: 2px; border-radius: 6px; overflow: hidden; margin: 10px 0 6px; }
+    .gbar span { background: var(--c); min-width: 3px; }
+    .grow { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 3px 5px; border-radius: 6px; font-size: 0.84rem; color: var(--ink); text-align: left; }
+    .grow:hover { background: var(--bg); }
+    .grow .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+    .grow b { margin-left: auto; font-family: var(--display); font-weight: 600; font-size: 0.98rem; }
+    .grow.zero { color: var(--faint); } .grow.zero .dot { opacity: .35; }
+    .gsep { height: 1px; background: var(--line); margin: 4px 0; }
 
-    /* status bar */
-    .sbar { display: flex; height: 40px; border-radius: 10px; overflow: hidden; gap: 2px; background: var(--track); }
-    .sbar button { border: 0; background: var(--c); color: #fff; font-weight: 700; font-size: 0.85rem; min-width: 0; padding: 0; transition: filter .15s; }
-    .sbar button:hover { filter: brightness(1.1); }
-    .legend { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; }
-    .lg { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px 6px 10px; font-size: 0.85rem; color: var(--ink); }
-    .lg:hover { border-color: var(--c); }
-    .lg .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-    .lg b { font-weight: 700; }
-    .lg.zero { opacity: 0.5; }
+    /* dot strips: every dot is one pupil, so a figure is never shown without the pupils behind it */
+    .band-low { --c: var(--terra); } .band-mid { --c: var(--violet); } .band-high { --c: var(--teal); }
+    .strip { position: relative; height: 42px; margin: 0 5px; }
+    .strip.lab { margin-bottom: 16px; }
+    .strip::before { content: ''; position: absolute; left: -5px; right: -5px; bottom: 0; height: 1px; background: #D9D5CB; }
+    .strip .g { position: absolute; top: 2px; bottom: 0; width: 1px; background: var(--line); }
+    .strip .gl { position: absolute; top: calc(100% + 3px); transform: translateX(-50%); font-size: 0.64rem; color: var(--faint); font-style: normal; white-space: nowrap; }
+    .strip .pd { position: absolute; border-radius: 50%; background: var(--c); border: 1px solid #fff; transform: translateX(-50%); cursor: pointer; z-index: 1; }
+    .strip .pd:hover { box-shadow: 0 0 0 2px var(--ink); z-index: 4; }
+    .strip .pb { position: absolute; bottom: 0; background: var(--c); border-radius: 2px 2px 0 0; transform: translateX(-50%); z-index: 1; }
+    .strip .mean { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); border-radius: 1px; transform: translateX(-1px); z-index: 3; }
+    .strip .bench { position: absolute; top: -5px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid var(--faint); transform: translateX(-4px); z-index: 2; }
+    .taxis, .trow { display: grid; grid-template-columns: 150px 1fr 58px 12px; align-items: center; gap: 10px; }
+    .taxis { padding: 0 6px 6px; font-size: 0.66rem; color: var(--faint); }
+    .taxis .sc { display: flex; justify-content: space-between; padding: 0 2px; }
+    .trow { padding: 8px 6px 6px; border-top: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+    .trow:hover, .trow:focus-visible { background: #FAF9FE; outline: 0; }
+    .trow .tn { font-weight: 600; font-size: 0.9rem; min-width: 0; }
+    .trow .tn small { display: block; font-weight: 400; font-size: 0.72rem; color: var(--faint); }
+    .trow .tv { text-align: right; }
+    .skey { font-size: 0.76rem; color: var(--muted); margin-top: 10px; display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; }
+    .skey .k-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--violet); vertical-align: -1px; margin-right: 5px; }
+    .skey .k-mean { display: inline-block; width: 2px; height: 13px; background: var(--ink); vertical-align: -3px; margin-right: 6px; }
+    .skey .k-bench { display: inline-block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid var(--faint); vertical-align: 1px; margin-right: 5px; }
+    .skey .k-sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); vertical-align: -1px; margin-right: 4px; }
+    #tip { position: fixed; z-index: 200; pointer-events: none; background: var(--ink); color: #fff; font-size: 0.78rem; font-weight: 500; padding: 6px 9px; border-radius: 8px; max-width: 260px; line-height: 1.35; display: none; box-shadow: 0 6px 18px -8px rgba(0,0,0,.5); }
 
     /* who needs you */
     .need { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -128,6 +159,7 @@
     .wk-v { font-size: 0.75rem; font-weight: 700; margin-bottom: 3px; }
     .wk-l { font-size: 0.66rem; color: var(--faint); margin-top: 5px; white-space: nowrap; }
     .wk-note { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+    .wk-h { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 
     /* tables */
     table { width: 100%; border-collapse: collapse; }
@@ -167,7 +199,7 @@
     /* pupil drawer */
     .overlay { position: fixed; inset: 0; background: rgba(28,27,25,.35); z-index: 90; display: none; }
     .overlay.open { display: block; }
-    .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(480px, 100%); background: var(--paper); overflow-y: auto; padding: 24px 24px 40px; box-shadow: -20px 0 50px -30px rgba(0,0,0,.4); }
+    .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--paper); overflow-y: auto; padding: 24px 24px 40px; box-shadow: -20px 0 50px -30px rgba(0,0,0,.4); }
     .x { position: absolute; top: 16px; right: 18px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1rem; color: var(--muted); }
     .d-head { display: flex; gap: 14px; align-items: center; padding-right: 40px; }
     .d-av { width: 52px; height: 52px; border-radius: 16px; background: var(--bg); color: var(--c); font-family: var(--display); font-weight: 600; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; flex: none; }
@@ -181,6 +213,41 @@
     .d-h { font-family: var(--display); font-size: 1rem; font-weight: 600; margin: 22px 0 8px; }
     .paper { display: grid; grid-template-columns: 88px 1fr 60px; gap: 10px; align-items: center; padding: 5px 0; font-size: 0.85rem; }
     .paper .track { height: 8px; }
+
+    /* "where this number comes from" panel (topic or curriculum statement) */
+    .d-back { background: none; border: 0; color: var(--violet); font-weight: 600; font-size: 0.86rem; padding: 0; margin-bottom: 12px; display: block; }
+    .d-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); padding-right: 44px; }
+    .d-title { font-family: var(--display); font-size: 1.4rem; font-weight: 600; line-height: 1.2; margin-top: 4px; padding-right: 44px; }
+    .d-title.long { font-family: var(--body); font-size: 1rem; line-height: 1.4; padding-right: 0; margin-top: 8px; }
+    .d-title .code { font-size: 0.72rem; color: var(--faint); font-weight: 500; margin-left: 6px; white-space: nowrap; }
+    .d-fig { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 14px 0 6px; }
+    .d-fig b { font-family: var(--display); font-size: 2.6rem; font-weight: 600; line-height: 1; letter-spacing: -1px; }
+    .d-fig span { color: var(--muted); font-size: 0.9rem; }
+    .how { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 0.86rem; line-height: 1.5; color: var(--muted); margin-top: 14px; }
+    .how b { color: var(--ink); }
+    .how-h { font-weight: 700; color: var(--ink); font-size: 0.8rem; margin-bottom: 4px; }
+    .how ol { margin: 0 0 0 18px; } .how li { margin-top: 3px; }
+    .caution { background: var(--amber-soft); color: #6E4A0C; border-radius: 10px; padding: 9px 12px; font-size: 0.84rem; margin-top: 10px; line-height: 1.45; }
+    .prow { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 10px; gap: 10px; align-items: center; width: 100%; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 4px; text-align: left; color: var(--ink); border-radius: 6px; }
+    .prow:hover { background: #fff; }
+    .prow .pfig { text-align: right; font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+    .prow .pfig .badge { margin-right: 6px; }
+    .seq { display: inline-flex; gap: 2px; vertical-align: -1px; margin-right: 8px; }
+    .seq i { width: 9px; height: 9px; border-radius: 2px; background: var(--teal); }
+    .seq i.w { background: #fff; border: 1.5px solid var(--terra); }
+    .srow { display: grid; grid-template-columns: minmax(0, 1fr) auto 10px; gap: 10px; align-items: center; width: 100%; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 4px; text-align: left; color: var(--ink); font-size: 0.85rem; line-height: 1.38; border-radius: 6px; }
+    .srow:hover { background: #fff; }
+    .srow .sfig { white-space: nowrap; font-size: 0.82rem; color: var(--muted); text-align: right; }
+    .q { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-top: 8px; font-size: 0.87rem; line-height: 1.45; }
+    .q-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 0.74rem; color: var(--faint); margin-bottom: 5px; }
+    .q-top b { font-size: 0.8rem; white-space: nowrap; }
+    .q-body { white-space: pre-line; overflow-wrap: anywhere; }
+    .q-key { margin-top: 6px; color: var(--muted); overflow-wrap: anywhere; } .q-key b { color: var(--ink); }
+    .q-wrong { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .q-wrong span { background: var(--terra-soft); color: #8A3F25; border-radius: 7px; padding: 2px 8px; font-size: 0.8rem; overflow-wrap: anywhere; }
+    .q-note { font-size: 0.75rem; color: var(--faint); margin-top: 5px; }
+    .d-note { font-size: 0.8rem; color: var(--muted); margin: 2px 0 6px; line-height: 1.45; }
+    .loading { color: var(--faint); font-size: 0.86rem; padding: 10px 0; }
 
     /* skills radars */
     .radars { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
@@ -198,7 +265,7 @@
     .nc-head { font-size: 0.9rem; color: var(--ink); margin: 4px 0 6px; }
     .nc-head b { font-weight: 700; }
     .ncdom { font-size: 0.74rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); margin: 18px 0 2px; }
-    .ncrow { display: grid; grid-template-columns: 1fr 104px 132px; gap: 12px; align-items: center; padding: 9px 6px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
+    .ncrow { display: grid; grid-template-columns: 1fr 104px 132px 10px; gap: 12px; align-items: center; padding: 9px 6px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
     .ncrow:hover, .ncrow:focus { background: #FAF9FE; outline: 0; }
     .ncrow.static { cursor: default; } .ncrow.static:hover { background: none; }
     .ncrow .t { font-size: 0.88rem; line-height: 1.38; }
@@ -207,9 +274,6 @@
     .ncrow .st { text-align: right; }
     .ncstate { font-size: 0.78rem; color: var(--faint); }
     .ncweak { display: inline-block; margin-left: 6px; font-size: 0.7rem; font-weight: 700; color: var(--terra); }
-    .ncwho { margin: 0 0 8px 10px; padding: 2px 0 4px 12px; border-left: 3px solid var(--violet-soft); }
-    .ncwho .person { padding: 7px 4px; }
-    .ncwho .none { border-top: 0; padding: 6px 2px; }
     .nc-yr { display: inline-block; font-size: 0.7rem; font-weight: 700; color: var(--violet); background: var(--violet-soft); border-radius: 6px; padding: 1px 6px; margin-right: 6px; white-space: nowrap; }
     .ncp { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.85rem; line-height: 1.38; }
     .ncp b { white-space: nowrap; }
@@ -226,17 +290,17 @@
     #login-msg { font-size: 0.85rem; color: var(--muted); margin-top: 14px; min-height: 18px; }
 
     @media (max-width: 900px) {
-      .tiles { grid-template-columns: 1fr 1fr; } .need { grid-template-columns: 1fr; } .cols { grid-template-columns: 1fr; } .radars { grid-template-columns: 1fr; }
+      .glance { grid-template-columns: 1fr 1fr; } .need { grid-template-columns: 1fr; } .cols { grid-template-columns: 1fr; } .radars { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       .topbar { padding: 8px 14px; height: auto; min-height: 56px; flex-wrap: wrap; } .topbar-right { flex-wrap: wrap; gap: 8px; } .teacher-name, .pilot-badge, .avatar { display: none; } .school-badge { max-width: 170px; } .btn { padding: 6px 10px; } .page { padding: 18px 14px 60px; }
-      .head h1 { font-size: 1.55rem; } .tile-value { font-size: 2rem; } .search { width: 100%; }
-      .topic { grid-template-columns: 112px 1fr 42px; }
-      .ncrow { grid-template-columns: 1fr 104px; } .ncrow .pp { display: none; }
+      .head h1 { font-size: 1.55rem; } .kpi-v { font-size: 2rem; } .search { width: 100%; } .glance { grid-template-columns: 1fr; }
+      .topic { grid-template-columns: 112px 1fr 42px; } .taxis, .trow { grid-template-columns: 104px 1fr 54px 10px; gap: 8px; } .taxis .mid { display: none; }
+      .ncrow { grid-template-columns: 1fr 104px 10px; } .ncrow .pp { display: none; }
     }
     @media print {
       .topbar-right, .scope, .tools, details.about, .x, .more, .linkbtn { display: none !important; }
-      .topbar { position: static; } body { background: #fff; } .card, .tile, .need-card { break-inside: avoid; }
+      .topbar { position: static; } body { background: #fff; } .card, .kpi, .need-card { break-inside: avoid; } #tip { display: none !important; }
       body.printing-pupil main, body.printing-pupil .topbar, body.printing-pupil .d-print { display: none !important; }
       body.printing-pupil .overlay { position: static; background: none; display: block; }
       body.printing-pupil .drawer { position: static; width: auto; max-width: none; height: auto; box-shadow: none; overflow: visible; transform: none; }
@@ -279,21 +343,23 @@
     <div class="head-meta" id="page-meta"></div>
   </div>
   <div class="scope" id="scope-bar" role="tablist" aria-label="Whole school or a year group"></div>
-  <nav class="jump" aria-label="Jump to"><span>Jump to:</span> <button class="linkbtn" data-goto="status-card">Groups</button> <button class="linkbtn" data-goto="topics-title">Topics</button> <button class="linkbtn" data-goto="nc-card">Curriculum</button> <button class="linkbtn" data-goto="skills-card">Skills</button> <button class="linkbtn" data-goto="pupils-card">Pupils</button></nav>
+  <nav class="jump" aria-label="Jump to"><span>Jump to:</span> <button class="linkbtn" data-goto="need">Who needs you</button> <button class="linkbtn" data-goto="topics-title">Topics</button> <button class="linkbtn" data-goto="practice-card">Practice</button> <button class="linkbtn" data-goto="nc-card">Curriculum</button> <button class="linkbtn" data-goto="skills-card">Skills</button> <button class="linkbtn" data-goto="pupils-card">Pupils</button></nav>
 
-  <div class="summary" id="summary"></div>
-
-  <div class="tiles" id="tiles"></div>
-
-  <section class="card" id="status-card">
-    <h2>How is everyone doing?</h2>
-    <p class="sub" id="status-sub">Every pupil sits in exactly one group. Click a group to see who.</p>
-    <div class="sbar" id="sbar"></div>
-    <div class="legend" id="legend"></div>
-  </section>
+  <div class="glance" id="glance"></div>
 
   <section>
     <div class="need" id="need"></div>
+  </section>
+
+  <section class="card" id="year-card">
+    <h2>Year groups side by side</h2>
+    <p class="sub">Where to push, and where it's going well. Click a year to look closer, or a topic to see what is behind it.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Year</th><th>Pupils</th><th>Practised in last 7 days</th><th>Avg score</th><th>Papers since Monday</th><th>Weakest topic</th></tr></thead>
+        <tbody id="year-tbody"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="cols">
@@ -302,10 +368,10 @@
       <p class="sub" id="topics-sub"></p>
       <div id="topics"></div>
     </div>
-    <div class="card">
+    <div class="card" id="practice-card">
       <h2>Practice each week</h2>
-      <p class="sub" id="weekly-sub">Practice papers completed</p>
-      <div class="wk" id="weekly"></div>
+      <p class="sub" id="weekly-sub">The last eight weeks</p>
+      <div id="weekly"></div>
       <div class="wk-note" id="weekly-note"></div>
     </div>
   </section>
@@ -337,17 +403,6 @@
     </div>
   </section>
 
-  <section class="card" id="year-card">
-    <h2>Year groups side by side</h2>
-    <p class="sub">Where to push, and where it's going well. Click a year to look closer.</p>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Year</th><th>Pupils</th><th>Practised in last 7 days</th><th>Avg score</th><th>Papers since Monday</th><th>Weakest topic</th></tr></thead>
-        <tbody id="year-tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section class="card" id="pupils-card">
     <h2 id="table-title">All pupils</h2>
     <p class="sub">Click anyone for a one-page summary you can use at parents' evening.</p>
@@ -376,7 +431,9 @@
       <li><b>Score</b> (out of 100) is SmartPaper's overall accuracy figure, the same one parents see. It starts cautiously, so one paper can't push it very high or low, and settles to the pupil's true accuracy as they practise. Only shown once a pupil has finished a practice paper.</li>
       <li><b>The six groups</b>, in this order of priority: <b>Needs support</b> = score under 55 after at least 3 papers. <b>Gone quiet</b> = has practised, but nothing for 7+ days (their score is still shown). <b>Not started</b> = no practice paper yet. <b>Getting started</b> = fewer than 3 papers, too early to judge. <b>Doing brilliantly</b> = score 75+ and practising within the last 7 days. <b>On track</b> = everyone else.</li>
       <li><b>Practised in the last 7 days</b> = finished a practice paper in the last 7 days. <b>Papers this week</b> counts papers since Monday.</li>
-      <li><b>Topic accuracy</b> is each pupil's recent accuracy, only counted once they have answered at least 3 questions in that topic. Questions a pupil left blank are not counted (they still count as wrong in the paper score, as in a real exam). A class figure needs at least 2 pupils. The tick is the average of all SmartPaper pupils in the same year group, including this school's own pupils, and is only shown where at least 5 pupils are in it.</li>
+      <li><b>Topic accuracy</b> is worked out from real answers: a pupil's figure for a topic is their most recent 10 answers on it (for example 6 of 10 right = 60%), and counts once they have answered 3 or more. Questions a pupil left blank are not counted (they still count as wrong in the paper score, as in a real exam). On the topic chart <b>each dot is one pupil</b> (where more than 10 pupils share a figure they are drawn as a bar, taller meaning more pupils) and the black line is the class figure: the plain average of those pupils, so every pupil weighs the same. A class figure needs at least 2 pupils. The grey marker is the same figure for all SmartPaper pupils in the same year group, including this school's own pupils, and is only shown where at least 5 pupils are in it. (The app's own topic meter for parents is a smoothed running figure, so it can differ a little from this one.)</li>
+      <li><b>Colours</b> on topic and curriculum figures mean the same everywhere: under 60% red-brown, 60 to 79% purple, 80% or more green.</li>
+      <li><b>Where a number comes from:</b> click any topic or curriculum statement to see the pupils in the figure, how it was worked out, and the questions they were asked, with the answers that were marked wrong. The questions listed are exactly the ones the figure is built from.</li>
       <li><b>National curriculum statements</b> use the wording of the GOV.UK programmes of study; a few long entries are shortened or combine neighbouring lines (Reception uses the Early Years goals, Year 7 the key stage 3 programme). English covers reading, spelling, grammar and punctuation; handwriting, composition and spoken language are not covered. Every SmartPaper question is linked to the statement for the year its content is taught, so a class also sees revision of earlier years and stretch from later years. A pupil's figure for a statement is their most recent 10 answers on it, and counts once they have answered 3 or more. A class figure is the average of those pupils and needs at least 3 of them. Under 60% is a weak spot; 80% or more is secure. Questions left blank are not counted here either.</li>
       <li><b>Trend</b> compares a pupil's latest 3 papers (of any subject) with the 3 before, so it needs 6+ papers. Changes under 5 points count as steady.</li>
       <li>Only families who joined the school pilot, and agreed to share, appear here. Families who joined later may simply not have started yet.</li>
@@ -387,11 +444,13 @@
 </main>
 
 <div class="overlay" id="overlay" onclick="closeDrawer(event)">
-  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Pupil summary">
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Details">
     <button class="x" onclick="closeDrawer()" aria-label="Close">✕</button>
     <div id="drawer-content"></div>
   </aside>
 </div>
+
+<div id="tip" role="tooltip"></div>
 
 <script>
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
@@ -409,9 +468,9 @@ const MIN_TOPIC_Q = 3;       // answered questions before a topic counts
 const MIN_CLASS_N = 2;       // pupils with data before a class topic figure is shown
 const NC_MIN_CLASS_N = 3;    // pupils with data before a class curriculum-statement figure is shown
 const LIST_PREVIEW = 5;      // people shown per "who needs you" card before "show all"
-// National curriculum (statement figures come from teacher_cohort / nc_progress_rows, migration 0083):
-// a pupil's figure = their most recent 10 answers on the statement; it counts once they have MIN_TOPIC_Q+
-// answers; a class figure needs NC_MIN_CLASS_N such pupils.
+// One rule for topics (teacher_topics, migration 0091) and curriculum statements (nc_progress_rows, 0083):
+// a pupil's figure = their most recent 10 answers; it counts once they have MIN_TOPIC_Q+ answers.
+// A class topic figure needs MIN_CLASS_N such pupils, a class statement figure NC_MIN_CLASS_N.
 const NC_WEAK_BELOW = 60;    // under this = weak spot (class) / to practise (pupil)
 const NC_SECURE_FROM = 80;   // at or above = secure
 const NC_OTHER_PREVIEW = 8;  // statements from other years shown before "show all"
@@ -453,6 +512,7 @@ let SCOPE = null, FILTER = 'all', SORT = { col: 'status', dir: 1 };
 let SELECTED = null, HIDE = false, SHOW_ALL_TOPICS = false;
 let NC = {}, NC_SUBJECT = 'maths', NC_FILTER = 'all', NC_OPEN = null, NC_SHOW_OTHER = false, NC_OTHER_OPEN = false;
 const EXPANDED = {};
+let DSTACK = [], DETAIL = {};   // drawer history (topic / statement / pupil) and fetched question lists
 try { HIDE = localStorage.getItem('sp_hide_names') === '1'; } catch (_) {}
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
@@ -467,7 +527,9 @@ const first = s => (HIDE ? 'Pupil ' + s.anonNo : (s.name.trim().split(/\s+/)[0] 
 const nm = s => (HIDE ? 'Pupil ' + s.anonNo : s.displayName);
 const initial = s => (HIDE ? '•' : (s.name.trim()[0] || '?').toUpperCase());
 const scoreClass = v => (v >= FLYING_FROM ? 'high' : v >= STRUGGLE_BELOW ? 'mid' : 'low');
-const accColor = a => (a >= 80 ? '#0E8E7C' : a >= 65 ? '#6354D6' : a >= 50 ? '#B07A1F' : '#C2603F');
+// One set of bands for every topic and curriculum figure: under 60 / 60 to 79 / 80 and over.
+const band = a => (a >= NC_SECURE_FROM ? 'high' : a >= NC_WEAK_BELOW ? 'mid' : 'low');
+const accColor = a => ({ high: '#0E8E7C', mid: '#6354D6', low: '#C2603F' }[band(a)]);
 const shorten = (t, n) => (t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t);
 function setT(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
 function setH(id, v) { const e = document.getElementById(id); if (e) e.innerHTML = v; }
@@ -509,12 +571,14 @@ function statusOf(s) {
 
 function buildStudents(report) {
   const list = (report.cohort || []).map(c => {
-    const topics = {};
-    (c.topics || []).forEach(t => {
-      // Only canonical tags with a real number AND enough answered questions to mean something.
-      if (TOPIC_LABEL[t.topic_tag] && typeof t.rolling_accuracy === 'number' && (t.attempts || 0) >= MIN_TOPIC_Q) {
-        topics[t.topic_tag] = { acc: Math.round(t.rolling_accuracy), n: t.attempts, weak: !!t.needs_review };
-      }
+    const topics = {}, topicsFew = {};
+    // Topic figures (teacher_topics, migration 0091): a pupil's most recent 10 answers on the topic,
+    // the same rule as the curriculum statements. n = answers in the figure, k = right, t = answers in all.
+    (c.tp || []).forEach(r => {
+      const [tag, n, k, t] = r;
+      if (!TOPIC_LABEL[tag] || !(n > 0)) return;
+      if (n >= MIN_TOPIC_Q) topics[tag] = { acc: Math.round((k / n) * 100), n, k, t };
+      else topicsFew[tag] = { n, k, t };   // shown as "too few answers", never in a figure
     });
     // Curriculum statements this pupil has answered: [code, recent_n, recent_correct, answers_total].
     const nc = {};
@@ -529,7 +593,7 @@ function buildStudents(report) {
       id: c.child_id, name: c.name || 'Pupil', family: c.family || '', yearGroup: c.year_group,
       score: c.score, papers: c.papers || 0, warmupDone: !!c.warmup_done, streak: c.streak_days || 0,
       lastMs: toMs(c.last_active), firstMs: toMs(c.first_active),
-      weekly, thisWeek: weekly[7] || 0, trend: trendOf(scoresAsc), topics, nc,
+      weekly, thisWeek: weekly[7] || 0, trend: trendOf(scoresAsc), topics, topicsFew, nc,
       history: (c.recent || []).map(r => ({ ms: toMs(r.date), score: r.score, max: r.max })),
     };
     s.status = statusOf(s);
@@ -564,14 +628,14 @@ function statsFor(list) {
   const practising = list.filter(s => s.papers > 0);
   const scored = practising.filter(s => s.score != null);
   const judged = list.filter(s => s.papers >= ENOUGH_PAPERS && s.score != null);
-  const weekly = [0,0,0,0,0,0,0,0];
-  list.forEach(s => (s.weekly || []).forEach((v, i) => { weekly[i] += v || 0; }));
+  const weekly = [0,0,0,0,0,0,0,0], weeklyPupils = [0,0,0,0,0,0,0,0];
+  list.forEach(s => (s.weekly || []).forEach((v, i) => { weekly[i] += v || 0; if (v > 0) weeklyPupils[i]++; }));
   return {
     pupils: list.length, practising: practising.length,
     active: list.filter(practisedRecently).length,
     avg: scored.length ? Math.round(mean(scored.map(s => s.score))) : null, scoredN: scored.length,
     papers: list.reduce((a, s) => a + s.papers, 0),
-    thisWeek: weekly[7], lastWeek: weekly[6], weekly,
+    thisWeek: weekly[7], lastWeek: weekly[6], weekly, weeklyPupils,
     support: byStatus(list, 'support').length, judged: judged.length,
   };
 }
@@ -602,7 +666,9 @@ function weakestTopic(topics) {
   const k = Object.keys(topics).sort((a, b) => topics[a].acc - topics[b].acc)[0];
   return k ? { tag: k, acc: topics[k].acc } : null;
 }
-const scopeLabel = () => (SCOPE === 'all' ? 'Whole school' : yearName(parseInt(SCOPE, 10)));
+const scopeName = k => (k === 'all' ? 'Whole school' : yearName(parseInt(k, 10)));
+const scopeLabel = () => scopeName(SCOPE);
+const listFor = k => STUDENTS.filter(s => k === 'all' || String(s.yearGroup) === String(k));
 
 // ─── RENDER: header, summary, tiles ──────────────────────────────────────────
 function renderScopeBar() {
@@ -622,43 +688,109 @@ function renderHeader() {
   setT('page-meta', meta);
 }
 
-function renderSummary() {
-  const list = scoped(), st = statsFor(list);
-  const el = document.getElementById('summary');
-  if (!list.length) { el.innerHTML = 'No pupils to show yet.'; return; }
-  if (!st.practising) { el.innerHTML = `Nobody in ${esc(scopeLabel().toLowerCase())} has finished a practice paper yet. <b>${plural(list.length, 'pupil')}</b> signed up.`; return; }
-  let h = `<b>${st.active} of ${list.length}</b> pupils practised in the last 7 days (${pct(st.active, list.length)}%). `;
-  h += `This week (since Monday) ${st.thisWeek ? '<b>' + plural(st.thisWeek, 'paper') + '</b> finished' : 'no papers finished yet'}` + ` (${st.lastWeek} last week). `;
-  const sup = st.support;
-  h += sup ? `<b>${plural(sup, 'pupil')}</b> would benefit from a check-in. ` : 'Nobody is currently struggling. ';
-  const ct = classTopics(list), weakest = Object.keys(ct).sort((a, b) => ct[a].acc - ct[b].acc)[0];
-  if (weakest) h += `The group's weakest topic is <b>${esc(topicLabel(weakest))}</b> (${ct[weakest].acc}%).`;
-  if (SCOPE !== 'all') {
-    const w = weakestNc(list, parseInt(SCOPE, 10));
-    if (w) h += ` Weakest ${esc(yearName(parseInt(SCOPE, 10)))} curriculum statement: <b>${esc(shorten(w.st.text, 90))}</b> (${w.acc}%, ${plural(w.n, 'pupil')}).`;
+// One mark per pupil, placed at their figure (0 to 100). Pupils with the same figure pile up, so the
+// height of a pile is the number of pupils (a dot plot). When a pile would be too tall for dots
+// (a whole school), that chart draws every pile as a bar instead, height still = number of pupils.
+const STRIP_H = 42, DOT = 8, DOT_MIN = 4;   // up to 10 pupils in a pile stay as dots
+function pilesOf(pts, gap) {
+  const out = []; let cur = null;
+  pts.slice().sort((a, b) => a.v - b.v).forEach(pt => {
+    if (!cur || pt.v - cur.v0 > gap || band(pt.v) !== band(cur.v0)) { cur = { v0: pt.v, items: [] }; out.push(cur); }
+    cur.items.push(pt);
+  });
+  out.forEach(s => { s.x = mean(s.items.map(i => i.v)); });
+  return out;
+}
+const tallestPile = (pts, w) => Math.max(0, ...pilesOf(pts, (DOT / (w || 280)) * 100).map(s => s.items.length));
+const stripUnit = tallest => Math.min(DOT, (STRIP_H - 2) / Math.max(1, tallest));   // px of height per pupil
+function stripHTML(pts, o) {
+  o = o || {};
+  const w = o.w || 280;
+  let piles = pilesOf(pts, (DOT / w) * 100);
+  const unit = stripUnit(Math.max(o.tallest || 0, ...piles.map(s => s.items.length)));
+  const bars = unit < DOT_MIN;
+  let marks;
+  if (bars) {
+    marks = piles.map(s => { const lo = Math.round(s.items[0].v), hi = Math.round(s.items[s.items.length - 1].v);
+      return `<span class="pb band-${band(s.v0)}" style="left:${s.x}%;width:7px;height:${Math.max(2, s.items.length * unit).toFixed(1)}px" data-tip="${esc(`${plural(s.items.length, 'pupil')} at ${lo === hi ? lo + '%' : lo + ' to ' + hi + '%'}`)}"></span>`; }).join('');
+  } else {
+    const d = Math.max(DOT_MIN, Math.floor(unit));
+    if (d < DOT) piles = pilesOf(pts, (d / w) * 100);   // smaller dots can sit closer together
+    marks = piles.map(s => s.items.map((pt, i) => `<span class="pd band-${band(pt.v)}" style="left:${s.x}%;bottom:${i * d}px;width:${d}px;height:${d}px" data-pupil="${esc(pt.id)}" data-tip="${esc(pt.tip)}"></span>`).join('')).join('');
   }
-  el.innerHTML = h;
+  const grid = [NC_WEAK_BELOW, NC_SECURE_FROM].map(g => `<i class="g" style="left:${g}%"></i>`).join('');
+  const labs = o.labels ? [0, NC_WEAK_BELOW, NC_SECURE_FROM, 100].map(g => `<i class="gl" style="left:${g}%">${g}%</i>`).join('') : '';
+  const meanMark = o.mean != null ? `<i class="mean" style="left:${o.mean}%" data-tip="${esc(o.meanTip || 'Class figure: ' + o.mean + '%')}"></i>` : '';
+  const benchMark = typeof o.bench === 'number' ? `<i class="bench" style="left:${Math.round(o.bench)}%" data-tip="${esc('All SmartPaper pupils in the same year group: ' + Math.round(o.bench) + '%')}"></i>` : '';
+  return `<div class="strip ${o.labels ? 'lab' : ''}">${grid}${labs}${benchMark}${marks}${meanMark}</div>`;
 }
+const topicPts = (list, tag) => list.filter(s => s.topics[tag]).map(s => ({ v: s.topics[tag].acc, id: s.id, tip: `${nm(s)}: ${ncRight(s.topics[tag])} (${s.topics[tag].acc}%)` }));
+const topicFew = (list, tag) => list.filter(s => !s.topics[tag] && s.topicsFew[tag]);
 
-function renderTiles() {
-  const st = statsFor(scoped());
-  const tile = (label, value, sub, cls) => `<div class="tile ${cls || ''}"><div class="tile-label">${label}</div><div class="tile-value">${value}</div><div class="tile-sub">${sub}</div></div>`;
-  setH('tiles',
-    tile('Practised in the last 7 days', `${st.active}<small> / ${st.pupils}</small>`, `${pct(st.active, st.pupils)}% of pupils`) +
-    tile('Papers completed', st.papers.toLocaleString('en-GB'), `${st.thisWeek} this week (since Mon) · ${st.lastWeek} last week`) +
-    tile('Average score', st.avg == null ? '-' : `${st.avg}<small> / 100</small>`, st.avg == null ? 'No practice yet' : `Across ${plural(st.scoredN, 'pupil')} who have practised`) +
-    tile('Need support', st.support, st.judged ? `Out of ${st.judged} with ${ENOUGH_PAPERS}+ papers` : `Needs ${ENOUGH_PAPERS}+ papers to judge`, st.support ? 'alert' : ''));
-}
+// Four questions a teacher asks, each answered by one number and one small picture.
+function renderGlance() {
+  const list = scoped(), st = statsFor(list);
+  if (!list.length) { setH('glance', `<div class="kpi" style="grid-column:1/-1"><div class="kpi-l">No pupils to show yet.</div></div>`); return; }
+  const starts = REPORT.week_starts || [];
+  const wkLabel = i => (starts[i] ? new Date(starts[i] + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
 
-// ─── RENDER: status bar ──────────────────────────────────────────────────────
-function renderStatus() {
-  const list = scoped(), n = list.length || 1;
-  const counts = Object.fromEntries(STATUS.map(s => [s.key, byStatus(list, s.key).length]));
-  setH('sbar', STATUS.filter(s => counts[s.key]).map(s => {
-    const w = (counts[s.key] / n) * 100;
-    return `<button class="st-${s.key}" style="width:${w}%" data-filter="${s.key}" title="${esc(s.label)}: ${counts[s.key]}">${w >= 6 ? counts[s.key] : ''}</button>`;
-  }).join(''));
-  setH('legend', STATUS.map(s => `<button class="lg st-${s.key} ${counts[s.key] ? '' : 'zero'}" data-filter="${s.key}"><span class="dot"></span>${esc(s.label)} <b>${counts[s.key]}</b></button>`).join(''));
+  // 1. Are they practising?
+  const mx = Math.max(1, ...st.weeklyPupils);
+  const cols = st.weeklyPupils.map((v, i) => `<div class="mc-col" data-tip="${esc(`Week of ${wkLabel(i)}${i === 7 ? ' (so far)' : ''}: ${plural(v, 'pupil')} practised, ${plural(st.weekly[i], 'paper')}`)}"><div class="mc-n">${v}</div><div class="mc-bar ${i === 7 ? 'now' : ''}" style="height:${Math.round((v / mx) * 30)}px"></div></div>`).join('');
+  const k1 = `<div class="kpi" role="button" tabindex="0" data-kpi="practice">
+    <div class="kpi-q">Are they practising?</div>
+    <div class="kpi-v">${st.active}<small> of ${st.pupils}</small></div>
+    <div class="kpi-l">pupils practised in the last 7 days</div>
+    <div class="kpi-viz"><div class="mc">${cols}</div><div class="mc-x"><span>${esc(wkLabel(0))}</span><span>this week</span></div></div>
+    <div class="kpi-f">Pupils practising each week. This week so far: ${plural(st.thisWeek, 'paper')} (${st.lastWeek} last week).</div></div>`;
+
+  // 2. How are they scoring? A histogram of pupils' scores in 5-point steps.
+  let k2;
+  const scored = list.filter(s => s.papers > 0 && s.score != null);
+  if (!scored.length) {
+    k2 = `<div class="kpi"><div class="kpi-q">How are they scoring?</div><div class="kpi-v">-</div><div class="kpi-l">No practice papers finished yet</div></div>`;
+  } else {
+    const bins = new Array(20).fill(0);
+    scored.forEach(s => { bins[Math.min(19, Math.floor(s.score / 5))]++; });
+    const bm = Math.max(...bins);
+    const bars = bins.map((v, i) => { const lo = i * 5, c = lo < STRUGGLE_BELOW ? 'low' : lo < FLYING_FROM ? 'mid' : 'high';
+      return `<div class="mc-col band-${c}" ${v ? `data-tip="${esc(`${plural(v, 'pupil')} with a score of ${lo} to ${i === 19 ? 100 : lo + 4}`)}"` : ''}><div class="mc-bar" style="height:${v ? Math.max(3, Math.round((v / bm) * 44)) : 0}px;min-height:0;background:var(--c)"></div></div>`; }).join('');
+    k2 = `<div class="kpi" role="button" tabindex="0" data-kpi="scores">
+    <div class="kpi-q">How are they scoring?</div>
+    <div class="kpi-v">${st.avg}<small> / 100</small></div>
+    <div class="kpi-l">average score of ${plural(scored.length, 'pupil')} who have practised</div>
+    <div class="kpi-viz"><div class="mc" style="gap:2px;border-bottom:1px solid var(--line)">${bars}</div><div class="mc-x" style="position:relative;height:13px"><span style="position:absolute;left:0">0</span><span style="position:absolute;left:${STRUGGLE_BELOW}%;transform:translateX(-50%)">${STRUGGLE_BELOW}</span><span style="position:absolute;left:${FLYING_FROM}%;transform:translateX(-50%)">${FLYING_FROM}</span><span style="position:absolute;right:0">100</span></div></div>
+    <div class="kpi-f">Each bar is the number of pupils at that score. Under ${STRUGGLE_BELOW} is red-brown, ${FLYING_FROM} and over is green.</div></div>`;
+  }
+
+  // 3. Who needs a check-in?
+  const cnt = Object.fromEntries(STATUS.map(s => [s.key, byStatus(list, s.key).length]));
+  const seg = STATUS.filter(s => cnt[s.key]).map(s => `<span class="st-${s.key}" style="flex:${cnt[s.key]}" data-tip="${esc(s.label + ': ' + plural(cnt[s.key], 'pupil'))}"></span>`).join('');
+  const grow = k => `<button class="grow st-${k} ${cnt[k] ? '' : 'zero'}" data-filter="${k}"><span class="dot"></span>${esc(ST[k].label)}<b>${cnt[k]}</b></button>`;
+  const k3 = `<div class="kpi">
+    <div class="kpi-q">Who needs a check-in?</div>
+    <div class="kpi-v">${cnt.support}</div>
+    <div class="kpi-l">${cnt.support === 1 ? 'pupil needs' : 'pupils need'} support <span style="color:var(--faint)">(score under ${STRUGGLE_BELOW} after ${ENOUGH_PAPERS}+ papers)</span></div>
+    <div class="gbar">${seg}</div>
+    ${grow('quiet')}${grow('new')}<div class="gsep"></div>${grow('flying')}
+    <div class="kpi-f">The bar is all ${plural(list.length, 'pupil')} by group. Names are just below.</div></div>`;
+
+  // 4. What should we revisit?
+  const ct = classTopics(list), wk = Object.keys(ct).sort((a, b) => ct[a].acc - ct[b].acc)[0];
+  let k4;
+  if (!wk) {
+    k4 = `<div class="kpi"><div class="kpi-q">What should we revisit?</div><div class="kpi-v">-</div><div class="kpi-l">Not enough answers yet</div><div class="kpi-f">A topic shows once ${MIN_CLASS_N} pupils have answered ${MIN_TOPIC_Q}+ questions in it.</div></div>`;
+  } else {
+    const few = topicFew(list, wk).length;
+    k4 = `<div class="kpi" role="button" tabindex="0" data-topic="${wk}">
+    <div class="kpi-q">What should we revisit?</div>
+    <div class="kpi-v">${ct[wk].acc}%</div>
+    <div class="kpi-l"><b style="color:var(--ink)">${esc(topicLabel(wk))}</b>, the weakest topic</div>
+    <div class="kpi-viz">${stripHTML(topicPts(list, wk), { w: 220, mean: ct[wk].acc })}</div>
+    <div class="kpi-f">Where each pupil sits, 0 to 100%. ${plural(ct[wk].n, 'pupil')} in this figure${few ? `, ${few} more with too few answers` : ''}.</div>
+    <div class="kpi-go">See why it is ${ct[wk].acc}% ›</div></div>`;
+  }
+  setH('glance', k1 + k2 + k3 + k4);
 }
 
 // ─── RENDER: who needs you ───────────────────────────────────────────────────
@@ -702,51 +834,55 @@ function renderNeed() {
 }
 
 // ─── RENDER: topics ──────────────────────────────────────────────────────────
-function topicRow(tag, ct, bench) {
-  const a = ct[tag].acc, b = bench[tag];
-  const sub = `${plural(ct[tag].n, 'pupil')}${typeof b === 'number' ? ` · ${a >= Math.round(b) ? a - Math.round(b) + ' above' : Math.round(b) - a + ' below'} avg` : ''}`;
-  return `<div class="topic"><div class="tn">${esc(topicLabel(tag))}<small>${esc(sub)}</small></div>
-    <div class="track"><div class="fill" style="width:${a}%;background:${accColor(a)}"></div>${typeof b === 'number' ? `<div class="tick" style="left:calc(${Math.round(b)}% - 1px)" title="All SmartPaper pupils in this year group (including this school): ${Math.round(b)}%"></div>` : ''}</div>
-    <div class="tv" style="color:${accColor(a)}">${a}%</div></div>`;
+function topicRow(tag, ct, bench, list) {
+  const a = ct[tag].acc, b = bench[tag], few = topicFew(list, tag).length;
+  return `<div class="trow" role="button" tabindex="0" data-topic="${tag}" aria-label="${esc(topicLabel(tag) + ' ' + a + '%. Open to see what is behind this figure')}">
+    <div class="tn">${esc(topicLabel(tag))}<small>${plural(ct[tag].n, 'pupil')}${few ? ` · ${few} more too few` : ''}</small></div>
+    ${stripHTML(topicPts(list, tag), { mean: a, bench: b })}
+    <div class="tv"><span class="badge ${band(a)}">${a}%</span></div><span class="pgo">›</span></div>`;
 }
 function renderTopics() {
   const list = scoped(), ct = classTopics(list), bench = benchmarkFor(list);
   const tags = Object.keys(ct).sort((a, b) => ct[a].acc - ct[b].acc);
   setT('topics-title', SCOPE === 'all' ? 'What to revisit across the school' : `What to revisit in ${yearName(parseInt(SCOPE, 10))}`);
-  setT('topics-sub', 'Average recent accuracy by topic, weakest first.');
+  setT('topics-sub', 'Weakest first, from each pupil\'s most recent 10 answers on the topic. Click a topic to see the pupils and questions behind its figure.');
   if (!tags.length) {
     setH('topics', `<div class="none" style="border:0">Not enough data yet. A topic appears once at least ${MIN_CLASS_N} pupils have answered ${MIN_TOPIC_Q}+ questions in it.</div>`);
     return;
   }
-  let body;
+  const axis = `<div class="taxis"><span></span><div style="position:relative;height:13px"><span style="position:absolute;left:0">0%</span>${[NC_WEAK_BELOW, NC_SECURE_FROM].map(g => `<span class="mid" style="position:absolute;left:${g}%;transform:translateX(-50%)">${g}%</span>`).join('')}<span style="position:absolute;right:0">100%</span></div><span></span><span></span></div>`;
+  const row = t => topicRow(t, ct, bench, list);
+  let body, shownTags = tags;
   if (SHOW_ALL_TOPICS || tags.length <= 7) {
-    body = tags.map(t => topicRow(t, ct, bench)).join('');
+    body = axis + tags.map(row).join('');
   } else {
     const weak = tags.slice(0, 4), strong = tags.slice(-3);
-    body = `<div class="tgroup">Needs most work</div>${weak.map(t => topicRow(t, ct, bench)).join('')}<div class="tgroup">Going well</div>${strong.map(t => topicRow(t, ct, bench)).join('')}`;
+    shownTags = weak.concat(strong);
+    body = `<div class="tgroup">Needs most work</div>${axis}${weak.map(row).join('')}<div class="tgroup">Going well</div>${strong.map(row).join('')}`;
   }
   const toggle = tags.length > 7 ? `<button class="linkbtn" data-toggle-topics>${SHOW_ALL_TOPICS ? 'Show fewer topics' : 'Show all ' + tags.length + ' topics'}</button>` : '';
-  const goNc = Object.keys(NC).length ? `<button class="linkbtn" data-goto="nc-card" style="display:block">See the curriculum statements behind these topics ↓</button>` : '';
-  setH('topics', body + `<div class="key"><span><i></i>Tick = average of all SmartPaper pupils in the same year group, including this school</span></div>` + toggle + goNc);
+  const goNc = Object.keys(NC).length ? `<button class="linkbtn" data-goto="nc-card" style="display:block">See every curriculum statement ↓</button>` : '';
+  setH('topics', body + `<div class="skey"><span><span class="k-dot"></span>One pupil</span>${shownTags.some(t => stripUnit(tallestPile(topicPts(list, t))) < DOT_MIN) ? '<span><span class="k-dot" style="border-radius:2px 2px 0 0;width:7px;height:12px;vertical-align:-2px"></span>Many pupils on one figure (taller = more)</span>' : ''}<span><span class="k-mean"></span>Class figure (average of the pupils)</span><span><span class="k-bench"></span>All SmartPaper pupils, same year group</span></div>` + toggle + goNc);
 }
 
 // ─── RENDER: weekly bars ─────────────────────────────────────────────────────
-function weeklyHTML(weekly, starts, small) {
+function weeklyHTML(weekly, starts, unit) {
   const max = Math.max(1, ...weekly);
   return weekly.map((v, i) => {
     const label = starts[i] ? new Date(starts[i] + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
     const last = i === weekly.length - 1;
-    return `<div class="wk-col" title="${esc(v + ' papers, week of ' + label)}">
+    return `<div class="wk-col" data-tip="${esc(plural(v, unit || 'paper') + ', week of ' + label + (last ? ' (so far)' : ''))}">
       <div class="wk-v">${v}</div>
       <div class="wk-track"><div class="wk-bar ${last ? 'now' : ''}" style="height:${Math.max(v ? 6 : 2, Math.round((v / max) * 100))}%"></div></div>
       <div class="wk-l">${last ? 'Now' : esc(label)}</div></div>`;
   }).join('');
 }
 function renderWeekly() {
-  const st = statsFor(scoped());
-  setH('weekly', weeklyHTML(st.weekly, REPORT.week_starts || []));
-  setT('weekly-sub', 'Practice papers completed, ' + scopeLabel().toLowerCase());
-  setT('weekly-note', 'The last bar is the week so far, so it is still filling up.');
+  const st = statsFor(scoped()), starts = REPORT.week_starts || [];
+  setH('weekly', `<div class="wk-h">Pupils who practised</div><div class="wk" style="height:112px">${weeklyHTML(st.weeklyPupils, starts, 'pupil')}</div>
+    <div class="wk-h" style="margin-top:18px">Practice papers finished</div><div class="wk" style="height:112px">${weeklyHTML(st.weekly, starts, 'paper')}</div>`);
+  setT('weekly-sub', 'The last eight weeks, ' + scopeLabel().toLowerCase());
+  setT('weekly-note', 'Weeks run Monday to Sunday. The last bar is this week so far, so it is still filling up.');
 }
 
 // ─── RENDER: year table ──────────────────────────────────────────────────────
@@ -765,7 +901,7 @@ function renderYears() {
       <td><div class="minibar"><div class="track"><div class="fill" style="width:${p}%"></div></div><span>${st.active} <span class="mut">(${p}%)</span></span></div></td>
       <td>${st.avg == null ? '<span class="badge na">-</span>' : `<span class="badge ${scoreClass(st.avg)}">${st.avg}</span>`}</td>
       <td>${st.thisWeek}</td>
-      <td>${weakest ? `${esc(topicLabel(weakest))} <span class="mut">${ct[weakest].acc}%</span>` : '<span class="mut">Not enough data</span>'}</td></tr>`;
+      <td>${weakest ? `<button class="year-link" style="font-weight:600;font-size:.9rem" data-topic="${weakest}" data-in="${link || 'all'}">${esc(topicLabel(weakest))}</button> <span class="badge ${band(ct[weakest].acc)}" style="min-width:0">${ct[weakest].acc}%</span> <span class="mut">${plural(ct[weakest].n, 'pupil')}</span>` : '<span class="mut">Not enough data</span>'}</td></tr>`;
   };
   setH('year-tbody', years.map(y => row(yearName(y), STUDENTS.filter(s => s.yearGroup === y), String(y))).join('') + row('Whole school', STUDENTS, null));
 }
@@ -834,7 +970,7 @@ function verdictFor(s) {
 function pupilNcHTML(s) {
   if (!Object.keys(NC).length) return '';
   const p = pupilNc(s), f = esc(first(s));
-  const line = r => `<div class="ncp"><span><span class="nc-yr">${esc(ncYearShort(r.st))}</span>${esc(r.st.text)}</span><b>${esc(ncRight(r))}</b></div>`;
+  const line = r => `<button class="srow" data-nc="${esc(r.st.code)}" data-in="${s.yearGroup}"><span><span class="nc-yr">${esc(ncYearShort(r.st))}</span>${esc(r.st.text)}</span><span class="sfig"><b style="color:var(--ink)">${esc(ncRight(r))}</b></span><span class="pgo">›</span></button>`;
   let h = `<div class="d-h">National curriculum</div>`;
   if (!p.counted) return h + `<div class="none" style="border:0;padding-left:0">No statement has enough answers yet. One shows once ${f} has answered ${MIN_TOPIC_Q}+ questions on it.</div>`;
   h += `<div class="mut" style="font-size:.8rem;margin-bottom:4px">${plural(p.counted, 'statement')} with enough answers, from ${f}'s most recent answers on each.</div>`;
@@ -843,16 +979,17 @@ function pupilNcHTML(s) {
   if (p.secure.length) h += `<div style="font-weight:600;font-size:.88rem;margin-top:12px">Going well</div>` + p.secure.slice(0, 5).map(line).join('') + more(p.secure.length);
   return h;
 }
-function openDrawer(id) {
+function pupilView(id) {
   const s = STUDENTS.find(x => x.id === id);
   if (!s) return;
   SELECTED = id;
   const bench = BENCH_BY_YEAR[s.yearGroup] || {};
   const topics = Object.keys(s.topics).sort((a, b) => s.topics[a].acc - s.topics[b].acc);
-  const tRow = t => { const a = s.topics[t].acc, b = bench[t]; return `<div class="topic"><div class="tn">${esc(topicLabel(t))}</div>
+  const fewTopics = Object.keys(s.topicsFew).filter(t => !s.topics[t]);
+  const tRow = t => { const a = s.topics[t].acc, b = bench[t]; return `<div class="topic" role="button" tabindex="0" style="cursor:pointer" data-topic="${t}" data-in="${s.yearGroup}" data-tip="${esc(`${ncRight(s.topics[t])}, most recent answers. Click to see ${yearName(s.yearGroup)} on this topic.`)}"><div class="tn">${esc(topicLabel(t))}<small>${esc(ncRight(s.topics[t]))}</small></div>
     <div class="track"><div class="fill" style="width:${a}%;background:${accColor(a)}"></div>${typeof b === 'number' ? `<div class="tick" style="left:calc(${Math.round(b)}% - 1px)"></div>` : ''}</div>
     <div class="tv" style="color:${accColor(a)}">${a}%</div></div>`; };
-  const html = `
+  const html = `${backHTML()}
     <button class="btn d-print" onclick="printPupil()" style="float:right;margin:0 36px 0 0">Print</button>
     <div class="d-head st-${s.status}">
       <div class="d-av">${esc(initial(s))}</div>
@@ -871,9 +1008,10 @@ function openDrawer(id) {
     <canvas class="radar" id="d-radar"></canvas>` : ''}
     <div class="d-h">Topics, weakest first</div>
     ${topics.length ? topics.slice(0, 8).map(tRow).join('') + `<div class="key"><span><i></i>Tick = average of all SmartPaper ${esc(yearName(s.yearGroup))} pupils, including this school</span></div>` : `<div class="none" style="border:0;padding-left:0">No topic data yet. A topic appears once ${esc(first(s))} has answered ${MIN_TOPIC_Q}+ questions in it.</div>`}
+    ${fewTopics.length ? `<div class="d-note" style="margin-top:8px">Too few answers to show yet: ${fewTopics.map(t => `${esc(topicLabel(t))} (${s.topicsFew[t].n})`).join(', ')}.</div>` : ''}
     ${pupilNcHTML(s)}
     <div class="d-h">Practice each week</div>
-    <div class="wk" style="height:96px">${weeklyHTML(s.weekly, REPORT.week_starts || [])}</div>
+    <div class="wk" style="height:96px">${weeklyHTML(s.weekly, REPORT.week_starts || [], 'paper')}</div>
     <div class="d-h">Latest papers</div>
     ${s.history.length ? s.history.slice(0, 6).map(h => { const p = h.max ? Math.round((h.score / h.max) * 100) : 0; return `<div class="paper"><span>${esc(h.ms ? new Date(h.ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '')}</span><div class="track"><div class="fill" style="width:${p}%;background:${accColor(p)}"></div></div><b style="text-align:right">${h.score}/${h.max}</b></div>`; }).join('') : '<div class="none" style="border:0;padding-left:0">No practice papers yet.</div>'}
   `;
@@ -881,8 +1019,154 @@ function openDrawer(id) {
   const dr = document.getElementById('d-radar');
   if (dr) drawRadar(dr, [{ scores: yearAverage(s.yearGroup), color: '#6354D6', filled: false }, { scores: themeScores(accOf(s.topics)), color: '#18B69E', filled: true }]);
   renderPupilRadar();
+}
+
+// ─── DRAWER NAVIGATION + "WHERE THIS NUMBER COMES FROM" ──────────────────────
+// The drawer keeps a short history, so a teacher can go topic -> statement -> pupil and back.
+function showTop() {
+  const e = DSTACK[DSTACK.length - 1];
+  if (!e) return;
+  if (e.type === 'pupil') pupilView(e.key); else if (e.type === 'topic') topicView(e); else ncView(e);
   document.getElementById('overlay').classList.add('open');
   document.getElementById('drawer').scrollTop = 0;
+}
+function navTo(entry, push) { DSTACK = push ? DSTACK.concat([entry]) : [entry]; showTop(); }
+function navBack() { if (DSTACK.length > 1) { DSTACK.pop(); showTop(); } }
+function openDrawer(id) { if (STUDENTS.some(x => x.id === id)) navTo({ type: 'pupil', key: id }, false); }
+function backHTML() {
+  const prev = DSTACK[DSTACK.length - 2];
+  if (!prev) return '';
+  const s = prev.type === 'pupil' ? STUDENTS.find(x => x.id === prev.key) : null;
+  const label = prev.type === 'pupil' ? (s ? nm(s) : 'pupil') : prev.type === 'topic' ? topicLabel(prev.key) : 'the statement';
+  return `<button class="d-back" data-back>‹ Back to ${esc(label)}</button>`;
+}
+const drawerOpen = () => document.getElementById('overlay').classList.contains('open');
+
+// The questions behind a figure, fetched when asked for (teacher-report "detail", migration 0090).
+async function fetchDetail(e) {
+  const key = e.type + '|' + e.key + '|' + e.scope;
+  if (DETAIL[key]) return DETAIL[key];
+  const d = { year: e.scope === 'all' ? null : parseInt(e.scope, 10) };
+  if (e.type === 'nc') d.nc_code = e.key; else d.topic = e.key;
+  const { data, error } = await sb.functions.invoke('teacher-report', { body: { detail: d } });
+  if (error || !data || !data.detail) throw new Error('detail');
+  return (DETAIL[key] = data.detail);
+}
+const sameEntry = (a, b) => a && b && a.type === b.type && a.key === b.key && a.scope === b.scope;
+function loadQuestions(e) {
+  fetchDetail(e).then(det => {
+    if (!drawerOpen() || !sameEntry(DSTACK[DSTACK.length - 1], e)) return;
+    pupilsHTML(e, det);
+    setH('d-questions', questionsHTML(e, det));
+  }).catch(() => {
+    if (drawerOpen() && sameEntry(DSTACK[DSTACK.length - 1], e)) setH('d-questions', `<div class="none" style="border:0;padding-left:0">Could not load the questions. <button class="linkbtn" style="padding:0" data-retry>Try again</button></div>`);
+  });
+}
+const Q_PREVIEW = 6, WRONG_PREVIEW = 10;
+function questionsHTML(e, det) {
+  const qs = det.questions || [];
+  if (!qs.length) return `<div class="none" style="border:0;padding-left:0">No answered questions to show.</div>`;
+  const byId = Object.fromEntries(STUDENTS.map(s => [s.id, s]));
+  const N = qs.reduce((a, q) => a + q.n, 0), K = qs.reduce((a, q) => a + q.k, 0);
+  const shown = e.allQ ? qs : qs.slice(0, Q_PREVIEW);
+  const card = q => {
+    const wrong = q.wrong || [];
+    const tags = [];
+    if (e.type === 'topic' && q.nc && NC[q.nc]) tags.push(`<span data-tip="${esc(NC[q.nc].text)}">${esc(ncYearShort(NC[q.nc]))} statement ${esc(q.nc)}</span>`);
+    if (q.passage) tags.push('About the passage “' + esc(shorten(q.passage, 40)) + '”');
+    if (q.pic) tags.push('Has a picture or chart');
+    const chips = wrong.slice(0, WRONG_PREVIEW).map(w => { const s = byId[w.child_id]; return `<span><b>${esc(s ? nm(s) : 'A pupil')}:</b> ${esc(w.given == null ? '' : w.given)}</span>`; }).join('');
+    return `<div class="q"><div class="q-top"><span>${tags.join(' · ')}</span><b class="${q.k === q.n ? '' : ''}" style="color:${q.n - q.k ? 'var(--terra)' : 'var(--teal)'}">${q.k} of ${q.n} right</b></div>
+      <div class="q-body">${esc(shorten(q.body || '', 340))}</div>
+      <div class="q-key">Marked right: <b>${esc(q.correct == null ? '' : q.correct)}</b></div>
+      ${wrong.length ? `<div class="q-wrong">${chips}${wrong.length > WRONG_PREVIEW ? `<span style="background:none;color:var(--faint)">and ${wrong.length - WRONG_PREVIEW} more</span>` : ''}</div>` : ''}</div>`;
+  };
+  const lead = `These ${plural(N, 'answer')} are exactly the ones the figures above are built from (${K} right, on ${plural(qs.length, 'question')}). Most missed first. Wrong answers are shown as the pupil gave them.`;
+  return `<div class="d-note">${lead}</div>` + shown.map(card).join('') +
+    (qs.length > Q_PREVIEW ? `<button class="linkbtn" data-more-q>${e.allQ ? 'Show fewer' : 'Show all ' + qs.length + ' questions'}</button>` : '');
+}
+const sumLine = vals => (vals.length <= 12 ? `(${vals.join(' + ')}) ÷ ${vals.length} = <b>${Math.round(mean(vals))}%</b>` : `the ${vals.length} figures below added up, divided by ${vals.length}, = <b>${Math.round(mean(vals))}%</b>`);
+const smallN = n => (n < 5 ? `<div class="caution">Only ${plural(n, 'pupil')} ${n === 1 ? 'is' : 'are'} in this figure, so one pupil moves it a lot. Treat it as a prompt to look, not a verdict.</div>` : '');
+const yrTag = (s, e) => (e.scope === 'all' ? `<span class="yr">${esc(yearShort(s.yearGroup))}</span>` : '');
+
+const figOf = (s, e) => (e.type === 'nc' ? s.nc[e.key] : (s.topics[e.key] || s.topicsFew[e.key]));
+function topicView(e) {
+  const tag = e.key, list = listFor(e.scope);
+  const counted = list.filter(s => s.topics[tag]), few = topicFew(list, tag);
+  const vals = counted.map(s => s.topics[tag].acc).sort((a, b) => a - b);
+  const has = vals.length >= MIN_CLASS_N, fig = has ? Math.round(mean(vals)) : null;
+  const bench = benchmarkFor(list)[tag], label = esc(topicLabel(tag));
+  const sts = Object.values(NC).filter(st => st.topic === tag).map(st => ({ st, c: classNc(list, st.code) })).filter(x => x.c.practised)
+    .sort((a, b) => (a.c.acc == null) - (b.c.acc == null) || (a.c.acc - b.c.acc) || b.c.practised - a.c.practised);
+  const srow = x => `<button class="srow" data-nc="${esc(x.st.code)}"><span>${e.scope === 'all' || !ncIsYearOf(x.st, parseInt(e.scope, 10)) ? `<span class="nc-yr">${esc(ncYearShort(x.st))}</span>` : ''}${esc(shorten(x.st.text, 150))}</span>
+      <span class="sfig">${x.c.acc != null ? `<span class="badge ${band(x.c.acc)}">${x.c.acc}%</span><br>${plural(x.c.counted, 'pupil')}` : `Too few yet<br>${plural(x.c.practised, 'pupil')}`}</span><span class="pgo">›</span></button>`;
+  const none = list.length - counted.length - few.length;
+  setH('drawer-content', `${backHTML()}
+    <div class="d-kicker">Topic · ${esc(scopeName(e.scope))}</div>
+    <div class="d-title">${label}</div>
+    <div class="d-fig">${has ? `<b style="color:${accColor(fig)}">${fig}%</b><span>class figure, from ${plural(vals.length, 'pupil')}</span>` : `<b>-</b><span>No class figure yet: it needs ${MIN_CLASS_N} pupils with ${MIN_TOPIC_Q}+ answers</span>`}</div>
+    ${vals.length ? stripHTML(topicPts(list, tag), { w: 480, mean: fig, bench, labels: true }) : ''}
+    ${has ? smallN(vals.length) : ''}
+    <div class="how"><div class="how-h">How this figure is worked out</div><ol>
+      <li>Each pupil's figure is their most recent 10 ${label} answers (fewer if they have answered fewer). Questions left blank are not counted.</li>
+      <li>A pupil is included once they have ${MIN_TOPIC_Q} or more answers: <b>${plural(vals.length, 'pupil')}</b> of the ${counted.length + few.length} who have answered a ${label} question.</li>
+      ${has ? `<li>The class figure is the plain average of those pupils, so each pupil weighs the same: ${sumLine(vals)}.</li>` : `<li>A class figure needs at least ${MIN_CLASS_N} such pupils.</li>`}
+      ${typeof bench === 'number' ? `<li>For comparison, all SmartPaper pupils in the same year group average <b>${Math.round(bench)}%</b>, worked out the same way (the grey marker).</li>` : ''}
+    </ol></div>
+    <div class="d-h">Pupils who have answered it</div>
+    <div id="d-pupils"></div>
+    <div class="d-note">${none === 0 ? 'Every pupil' : plural(none, 'pupil')} in ${esc(scopeName(e.scope).toLowerCase())} ${none === 0 ? 'has answered' : (none === 1 ? 'has' : 'have') + ' not answered'} a ${label} question.</div>
+    ${sts.length ? `<div class="d-h">Curriculum statements in ${label}</div>
+    <div class="d-note">What the questions were testing, weakest first. Click one for its pupils and questions. A statement needs ${NC_MIN_CLASS_N} pupils for a class figure.</div>${sts.map(srow).join('')}` : ''}
+    <div class="d-h">The questions behind these figures</div>
+    <div id="d-questions">${counted.length + few.length ? '<div class="loading">Loading the questions…</div>' : '<div class="none" style="border:0;padding-left:0">No answers yet.</div>'}</div>`);
+  pupilsHTML(e, null);
+  if (counted.length + few.length) loadQuestions(e);
+}
+
+// Pupils behind one figure (topic or statement). Drawn first from the page's own figures, then
+// again with each pupil's run of answers once the question list arrives. It is the same data, so
+// the two always agree unless new answers have come in since the page loaded, which is then said.
+function pupilsHTML(e, det) {
+  const list = listFor(e.scope), f = s => figOf(s, e);
+  const who = list.filter(f).sort((a, b) => (f(b).n >= MIN_TOPIC_Q) - (f(a).n >= MIN_TOPIC_Q) || (f(a).k / f(a).n) - (f(b).k / f(b).n) || f(b).n - f(a).n);
+  const dp = det ? Object.fromEntries((det.pupils || []).map(x => [x.child_id, x])) : {};
+  const stale = det && (who.some(s => !dp[s.id] || dp[s.id].n !== f(s).n || dp[s.id].k !== f(s).k) || (det.pupils || []).length !== who.length);
+  const seq = s => { const x = dp[s.id]; return x && x.seq && !stale ? `<span class="seq" data-tip="Their most recent answers, newest first. Filled is right, outlined is wrong.">${x.seq.split('').map(c => `<i class="${c === '1' ? '' : 'w'}"></i>`).join('')}</span>` : ''; };
+  const row = s => { const r = f(s), ok = r.n >= MIN_TOPIC_Q, acc = Math.round((r.k / r.n) * 100); return `<button class="prow st-${s.status}" data-pupil="${esc(s.id)}"><span class="pav">${esc(initial(s))}</span><span class="pname">${esc(nm(s))}${yrTag(s, e)}</span>
+      <span class="pfig">${seq(s)}${ok ? `<span class="badge ${band(acc)}">${acc}%</span>` : ''}${esc(ncRight(r))}${ok ? '' : ' · not counted yet'}</span><span class="pgo">›</span></button>`; };
+  setH('d-pupils', (who.length ? who.map(row).join('') : '<div class="none" style="border:0;padding-left:0">Nobody yet.</div>') +
+    (det && !stale && who.length ? `<div class="d-note" style="margin-top:8px"><span class="seq"><i></i></span>right <span class="seq" style="margin-left:8px"><i class="w"></i></span>wrong, newest answer first.${who.some(s => f(s).t > f(s).n) ? ' Pupils with more than 10 answers show only their latest 10.' : ''}</div>` : '') +
+    (stale ? `<div class="caution">New answers have come in since this page loaded. Press Refresh at the top to bring the figures up to date.</div>` : ''));
+}
+function ncView(e) {
+  const st = NC[e.key], list = listFor(e.scope);
+  if (!st) return;
+  const c = classNc(list, st.code), state = ncState(st, c);
+  const countedPupils = list.filter(s => s.nc[st.code] && s.nc[st.code].n >= MIN_TOPIC_Q);
+  const vals = countedPupils.map(s => s.nc[st.code].acc).sort((a, b) => a - b);
+  const pts = countedPupils.map(s => ({ v: s.nc[st.code].acc, id: s.id, tip: `${nm(s)}: ${ncRight(s.nc[st.code])} (${s.nc[st.code].acc}%)` }));
+  const figHTML = c.acc != null ? `<b style="color:${accColor(c.acc)}">${c.acc}%</b><span>class figure, from ${plural(c.counted, 'pupil')}${state === 'weak' ? ' · weak spot' : state === 'secure' ? ' · secure' : ''}</span>`
+    : `<b>-</b><span>${c.practised ? `No class figure yet: it needs ${NC_MIN_CLASS_N} pupils with ${MIN_TOPIC_Q}+ answers (${c.counted} so far)` : 'Nobody has answered this yet'}</span>`;
+  setH('drawer-content', `${backHTML()}
+    <div class="d-kicker">Curriculum statement · ${esc(ncYearShort(st))} · ${esc(scopeName(e.scope))}</div>
+    <div class="d-title long">${esc(st.text)}<span class="code">${esc(st.code)}</span></div>
+    <div class="d-note" style="margin-top:4px">${esc(st.domain)}${NC_NOTES[st.code] ? '. ' + esc(NC_NOTES[st.code]) : ''}</div>
+    <div class="d-fig">${figHTML}</div>
+    ${pts.length ? stripHTML(pts, { w: 480, mean: c.acc, labels: true }) : ''}
+    ${c.acc != null ? smallN(c.counted) : ''}
+    <div class="how"><div class="how-h">How this figure is worked out</div><ol>
+      <li>Each pupil's figure is their most recent 10 answers on this statement (fewer if they have answered fewer). Questions left blank are not counted.</li>
+      <li>A pupil is included once they have ${MIN_TOPIC_Q} or more answers: <b>${plural(c.counted, 'pupil')}</b> of the ${c.practised} who have answered it.</li>
+      ${c.acc != null ? `<li>The class figure is the plain average of those pupils: ${sumLine(vals)}.</li>` : `<li>A class figure needs at least ${NC_MIN_CLASS_N} such pupils.</li>`}
+      <li>Under ${NC_WEAK_BELOW}% is a weak spot. ${NC_SECURE_FROM}% or more is secure.</li>
+    </ol></div>
+    <div class="d-h">Pupils who have answered it</div>
+    <div id="d-pupils"></div>
+    <div class="d-h">The questions behind these figures</div>
+    <div id="d-questions">${c.practised ? '<div class="loading">Loading the questions…</div>' : '<div class="none" style="border:0;padding-left:0">No answers yet.</div>'}</div>`);
+  pupilsHTML(e, null);
+  if (c.practised) loadQuestions(e);
 }
 function printPupil() {
   document.body.classList.add('printing-pupil');
@@ -894,6 +1178,7 @@ function printPupil() {
 function closeDrawer(e) {
   if (e && e.target && e.target.id !== 'overlay') return;
   document.getElementById('overlay').classList.remove('open');
+  DSTACK = [];
 }
 
 // ─── RADARS ──────────────────────────────────────────────────────────────────
@@ -1076,29 +1361,17 @@ const ncRight = r => `${r.k} of ${r.n} right`;
 
 function ncRowHTML(st, c, list, showYear) {
   const state = ncState(st, c);
-  const open = NC_OPEN === st.code;
   let right;
   if (state === 'absent') right = '<span class="ncstate">Not in SmartPaper yet</span>';
   else if (state === 'unpractised') right = '<span class="ncstate">Not practised yet</span>';
   else if (state === 'few') right = '<span class="ncstate">Too few answers so far</span>';
-  else right = `<span class="badge ${state === 'weak' ? 'low' : state === 'secure' ? 'high' : 'mid'}">${c.acc}%</span>${state === 'weak' ? '<span class="ncweak">Weak spot</span>' : ''}`;
+  else right = `<span class="badge ${band(c.acc)}">${c.acc}%</span>${state === 'weak' ? '<span class="ncweak">Weak spot</span>' : ''}`;
   const clickable = c.practised > 0;
-  const row = `<div class="ncrow ${clickable ? '' : 'static'}" ${clickable ? `role="button" tabindex="0" aria-expanded="${open}" data-nc="${esc(st.code)}"` : ''}>
+  return `<div class="ncrow ${clickable ? '' : 'static'}" ${clickable ? `role="button" tabindex="0" data-nc="${esc(st.code)}" aria-label="${esc(shorten(st.text, 80) + '. Open to see pupils and questions')}"` : ''}>
       <div class="t">${showYear ? `<span class="nc-yr">${esc(ncYearShort(st))}</span>` : ''}${esc(st.text)}<span class="code">${esc(st.code)}</span>${NC_NOTES[st.code] ? `<span class="mut" style="display:block;font-size:.78rem;margin-top:2px">${esc(NC_NOTES[st.code])}</span>` : ''}</div>
-      <div class="pp" title="Pupils who have answered this. The class figure only counts pupils with ${MIN_TOPIC_Q}+ answers.">${c.practised ? plural(c.practised, 'pupil') + (c.acc != null && c.counted < c.practised ? `<br><span class="mut">${c.counted} counted</span>` : '') : ''}</div>
-      <div class="st">${right}</div>
+      <div class="pp" data-tip="Pupils who have answered this. The class figure only counts pupils with ${MIN_TOPIC_Q}+ answers.">${c.practised ? plural(c.practised, 'pupil') + (c.acc != null && c.counted < c.practised ? `<br><span class="mut">${c.counted} counted</span>` : '') : ''}</div>
+      <div class="st">${right}</div><span class="pgo">${clickable ? '›' : ''}</span>
     </div>`;
-  if (!open || !clickable) return row;
-  // Who answered it, weakest first: the teacher can open any pupil's summary from here.
-  const who = list.filter(s => s.nc[st.code]).sort((a, b) => a.nc[st.code].acc - b.nc[st.code].acc || b.nc[st.code].n - a.nc[st.code].n);
-  const people = who.map(s => { const r = s.nc[st.code]; return `
-      <button class="person st-${s.status}" onclick="openDrawer('${esc(s.id)}')">
-        <span class="pav">${esc(initial(s))}</span>
-        <span class="pmain"><span class="pname">${esc(nm(s))}${SCOPE === 'all' ? `<span class="yr">${esc(yearShort(s.yearGroup))}</span>` : ''}</span>
-        <span class="preason" style="display:block">${esc(ncRight(r))}${r.n < MIN_TOPIC_Q ? ' (too few to count yet)' : ''}</span></span>
-        <span class="pgo">›</span>
-      </button>`; }).join('');
-  return row + `<div class="ncwho">${people || '<div class="none">Nobody yet.</div>'}</div>`;
 }
 
 function renderNc() {
@@ -1126,7 +1399,7 @@ function renderNc() {
         if (c.acc != null && c.acc < NC_WEAK_BELOW) weak++;
       });
       const w = weakestNc(pupils, y, NC_SUBJECT);
-      const wHtml = w ? `${esc(shorten(w.st.text, 90))} <span class="mut">${w.acc}%, ${plural(w.n, 'pupil')}</span>` : '<span class="mut">None</span>';
+      const wHtml = w ? `<button class="year-link" style="font-weight:500;font-size:.85rem" data-nc="${esc(w.st.code)}" data-in="${y}">${esc(shorten(w.st.text, 90))}</button> <span class="mut">${w.acc}%, ${plural(w.n, 'pupil')}</span>` : '<span class="mut">None</span>';
       return `<tr><td><button class="year-link" data-scope="${y}">${esc(yearName(y))}</button></td><td>${sts.length}</td><td>${inApp}</td><td>${practised}</td><td>${weak ? `<span class="badge low">${weak}</span>` : '<span class="mut">0</span>'}</td><td style="min-width:260px;font-size:.85rem">${wHtml}</td></tr>`;
     }).join('');
     setH('nc-body', `<div class="tablewrap"><table><thead><tr><th>Year</th><th>Statements</th><th>In SmartPaper</th><th>Practised</th><th>Weak spots</th><th>Weakest statement</th></tr></thead><tbody>${rows}</tbody></table></div>`);
@@ -1149,8 +1422,8 @@ function renderNc() {
   setT('nc-title', `${yearName(y)} curriculum`);
   const source = y === 0 ? 'Early Years Foundation Stage goals' : y === 7 ? 'key stage 3 programme of study' : 'national curriculum programme of study';
   setT('nc-sub', NC_SUBJECT === 'maths'
-    ? `The ${yearName(y)} maths statements from the ${source}. Click a statement to see who has answered it.`
-    : `The ${yearName(y)} reading, spelling, grammar and punctuation statements${y === 0 ? ' (Early Years goals)' : ''} that SmartPaper can test. Handwriting, composition and spoken language are not covered. Click a statement to see who has answered it.`);
+    ? `The ${yearName(y)} maths statements from the ${source}. Click a statement to see its pupils and the questions they were asked.`
+    : `The ${yearName(y)} reading, spelling, grammar and punctuation statements${y === 0 ? ' (Early Years goals)' : ''} that SmartPaper can test. Handwriting, composition and spoken language are not covered. Click a statement to see its pupils and the questions they were asked.`);
 
   const shown = withC.filter(x => NC_FILTER === 'all' || (NC_FILTER === 'weak' ? x.state === 'weak' : (x.state === 'unpractised' || x.state === 'absent')));
   let body = `<div class="nc-head"><b>${nPract} of ${yearSts.length}</b> statements practised by at least one pupil` + (nWeak ? `, <b>${plural(nWeak, 'weak spot')}</b>.` : '.') + `</div><div class="mut" style="font-size:.8rem;margin-bottom:4px">A class figure is the average of the pupils who have answered ${MIN_TOPIC_Q} or more questions on that statement ("counted"), using each pupil's most recent 10 answers. It needs at least ${NC_MIN_CLASS_N} such pupils.</div>`;
@@ -1168,7 +1441,7 @@ function renderNc() {
       .sort((a, b) => a.c.acc - b.c.acc || ncCodeSort(a.st.code, b.st.code));
     if (other.length) {
       const list2 = NC_SHOW_OTHER ? other : other.slice(0, NC_OTHER_PREVIEW);
-      body += `<details class="nc-other" ${NC_OTHER_OPEN || NC_SHOW_OTHER || (NC_OPEN && other.some(o => o.st.code === NC_OPEN)) ? 'open' : ''}><summary data-nc-other-summary>Other years' content these pupils practised (${other.length}), weakest first</summary>` +
+      body += `<details class="nc-other" ${NC_OTHER_OPEN || NC_SHOW_OTHER || false ? 'open' : ''}><summary data-nc-other-summary>Other years' content these pupils practised (${other.length}), weakest first</summary>` +
         list2.map(x => ncRowHTML(x.st, x.c, list, true)).join('') +
         (other.length > NC_OTHER_PREVIEW ? `<button class="linkbtn" data-nc-other>${NC_SHOW_OTHER ? 'Show fewer' : 'Show all ' + other.length}</button>` : '') + '</details>';
     }
@@ -1192,7 +1465,7 @@ function exportCsv() {
 
 // ─── WIRING ──────────────────────────────────────────────────────────────────
 function renderAll() {
-  renderScopeBar(); renderHeader(); renderSummary(); renderTiles(); renderStatus(); renderNeed();
+  renderScopeBar(); renderHeader(); renderGlance(); renderNeed();
   renderTopics(); renderWeekly(); renderNc(); renderClassRadar(); renderPupilRadar(); renderYears(); renderTable();
 }
 function setScope(key) { SCOPE = key; FILTER = 'all'; NC_FILTER = 'all'; NC_OPEN = null; NC_SHOW_OTHER = false; NC_OTHER_OPEN = false; renderAll(); }
@@ -1204,6 +1477,24 @@ function applyNamesButton() {
 }
 
 document.addEventListener('click', e => {
+  // Anything that explains a figure. Inside the drawer it is added to the history, so Back works.
+  const inDrawer = !!e.target.closest('#drawer'), top = DSTACK[DSTACK.length - 1];
+  const scopeOf = el => el.dataset.in || (inDrawer && top && top.scope) || SCOPE;
+  if (e.target.closest('[data-back]')) { navBack(); return; }
+  if (e.target.closest('[data-more-q]')) { if (top) { top.allQ = !top.allQ; const d = DETAIL[top.type + '|' + top.key + '|' + top.scope]; if (d) setH('d-questions', questionsHTML(top, d)); } return; }
+  if (e.target.closest('[data-retry]')) { if (top) { setH('d-questions', '<div class="loading">Loading the questions…</div>'); loadQuestions(top); } return; }
+  const pu = e.target.closest('[data-pupil]');
+  if (pu) { if (STUDENTS.some(x => x.id === pu.dataset.pupil)) navTo({ type: 'pupil', key: pu.dataset.pupil }, inDrawer); return; }
+  const tp = e.target.closest('[data-topic]');
+  if (tp) { navTo({ type: 'topic', key: tp.dataset.topic, scope: String(scopeOf(tp)) }, inDrawer); return; }
+  const nr = e.target.closest('[data-nc]');
+  if (nr) { navTo({ type: 'nc', key: nr.dataset.nc, scope: String(scopeOf(nr)) }, inDrawer); return; }
+  const kp = e.target.closest('[data-kpi]');
+  if (kp) {
+    if (kp.dataset.kpi === 'scores') { FILTER = 'all'; SORT = { col: 'score', dir: 1 }; renderTable(); }
+    document.getElementById(kp.dataset.kpi === 'scores' ? 'pupils-card' : 'practice-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   const sc = e.target.closest('[data-scope]');
   if (sc) { setScope(sc.dataset.scope); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const fl = e.target.closest('[data-filter]');
@@ -1220,8 +1511,6 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-nc-other]')) { NC_SHOW_OTHER = !NC_SHOW_OTHER; NC_OTHER_OPEN = true; renderNc(); return; }
   const sum = e.target.closest('[data-nc-other-summary]');
   if (sum) { NC_OTHER_OPEN = !sum.parentElement.open; return; }   // the browser then toggles it
-  const nr = e.target.closest('[data-nc]');
-  if (nr && !e.target.closest('.person')) { NC_OPEN = NC_OPEN === nr.dataset.nc ? null : nr.dataset.nc; renderNc(); return; }
   const th = e.target.closest('#student-table th[data-sort]');
   if (th) { SORT = { col: th.dataset.sort, dir: SORT.col === th.dataset.sort ? -SORT.dir : (th.dataset.sort === 'name' || th.dataset.sort === 'status' ? 1 : -1) }; renderTable(); }
 });
@@ -1233,17 +1522,32 @@ document.getElementById('btn-signout').addEventListener('click', async () => { a
 document.getElementById('btn-names').addEventListener('click', () => {
   HIDE = !HIDE; try { localStorage.setItem('sp_hide_names', HIDE ? '1' : '0'); } catch (_) {}
   applyNamesButton(); renderAll();
-  if (document.getElementById('overlay').classList.contains('open') && SELECTED) openDrawer(SELECTED);
+  if (drawerOpen()) showTop();
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDrawer(); return; }
-  const nr = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-nc]');
-  if (nr) { e.preventDefault(); NC_OPEN = NC_OPEN === nr.dataset.nc ? null : nr.dataset.nc; renderNc();
-    const again = document.querySelector(`[data-nc="${CSS.escape(nr.dataset.nc)}"]`); if (again) again.focus(); }
+  // Rows and cards that act as buttons work from the keyboard too.
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][tabindex]')) { e.preventDefault(); e.target.click(); }
 });
 
+// Hover notes: what a dot, bar or marker stands for. Text only, so names are never read as HTML.
+(function () {
+  const tip = document.getElementById('tip');
+  const hide = () => { tip.style.display = 'none'; };
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if (!el) { hide(); return; }
+    tip.textContent = el.dataset.tip; tip.style.display = 'block';
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, hgt = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    tip.style.top = (r.top - hgt - 8 < 4 ? r.bottom + 8 : r.top - hgt - 8) + 'px';
+  });
+  document.addEventListener('scroll', hide, true);
+  document.addEventListener('click', hide, true);
+})();
+
 function applyReport(report) {
-  REPORT = report;
+  REPORT = report; DETAIL = {};
   NC = buildNc(report);           // before the pupils: buildStudents keeps only known statements
   STUDENTS = buildStudents(report);
   BENCH_BY_YEAR = buildBenchmark(report);
@@ -1257,6 +1561,7 @@ function applyReport(report) {
   document.getElementById('login-gate').style.display = 'none';
   applyNamesButton();
   renderAll();
+  if (drawerOpen()) { DSTACK = DSTACK.filter(e => e.type !== 'pupil' || STUDENTS.some(x => x.id === e.key)); if (DSTACK.length) showTop(); else closeDrawer(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderClassRadar(); renderPupilRadar(); });
 }
 
